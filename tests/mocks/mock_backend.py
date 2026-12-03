@@ -68,7 +68,7 @@ def _fcp(
     return b"\x62" + bytes([len(children)]) + bytes(children)
 
 
-def _pnn_record(text: str | None, width: int = 24) -> bytes:
+def _pnn_record(text: str | None, width: int = 48) -> bytes:
     if text is None:
         return b"\xFF" * width
     name = b"\x90" + text.encode("utf-16-be")
@@ -186,9 +186,9 @@ class MockCardBackend:
                     _pnn_record("smart Shatel Mobile"),
                 ]
                 + [_pnn_record(None)] * 7,
-                record_length=24,
+                record_length=48,
                 structure="linear_fixed",
-                fcp=_fcp(0x6FC5, structure="linear_fixed", record_length=24, record_count=10),
+                fcp=_fcp(0x6FC5, structure="linear_fixed", record_length=48, record_count=10),
             ),
             0x6FC6: MockFile(
                 0x6FC6,
