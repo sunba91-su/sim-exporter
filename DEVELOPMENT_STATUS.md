@@ -44,7 +44,7 @@ $ .venv/bin/python -m ruff check src tests
 All checks passed!
 
 $ .venv/bin/mypy src
-Success: no issues found in 49 source files
+Success: no issues found in 50 source files
 
 $ .venv/bin/python -m build --wheel
 Successfully built sim_card_analyzer-0.1.0-py3-none-any.whl

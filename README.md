@@ -111,7 +111,7 @@ identities, location caches, or SMS content.
 254 passed
 86.95% coverage (measured modules; TUI excluded)
 Ruff: All checks passed
-mypy: Success: no issues found in 49 source files
+mypy: Success: no issues found in 50 source files
 ```
 
 Run it yourself:

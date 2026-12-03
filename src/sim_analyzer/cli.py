@@ -180,6 +180,9 @@ def main(
         _handle_error(ConfigError(f"Unsupported format {fmt!r}"), "rich")
     if not offline:
         _handle_error(ConfigError("SCA is offline-only; --no-offline is not supported"), "rich")
+    global_format = fmt.lower() if fmt else "rich"
+    if global_format == "md":
+        global_format = "markdown"
     try:
         config = AppConfig(
             reader=reader,
@@ -189,7 +192,7 @@ def main(
             debug=debug,
             redact=redact,
             offline=True,
-            output_format=(fmt or "rich").lower(),  # type: ignore[arg-type]
+            output_format=global_format,  # type: ignore[arg-type]
         )
     except (ValidationError, ValueError) as exc:
         _handle_error(ConfigError(str(exc)), "rich")

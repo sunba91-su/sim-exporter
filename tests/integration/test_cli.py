@@ -50,6 +50,12 @@ def test_version_uses_global_format(runner: CliRunner) -> None:
     assert json.loads(result.stdout)["version"] == "0.1.0"
 
 
+def test_markdown_alias_is_accepted_globally(mock: MockCardBackend) -> None:
+    result = invoke(mock, ["--format", "md", "readers", "list"])
+    assert result.exit_code == 0
+    assert "AU9540" in result.stdout
+
+
 def test_readers_list_json(mock: MockCardBackend) -> None:
     result = invoke(mock, ["readers", "list", "--format", "json"])
     assert result.exit_code == 0

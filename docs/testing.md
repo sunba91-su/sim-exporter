@@ -15,7 +15,7 @@ make typecheck
 254 passed, 1 opt-in hardware test skipped
 86.95% total coverage (measured modules)
 Ruff: All checks passed
-mypy: Success: no issues found in 49 source files
+mypy: Success: no issues found in 50 source files
 ```
 
 Coverage reports:
