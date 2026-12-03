@@ -44,6 +44,12 @@ def test_version_json(runner: CliRunner) -> None:
     assert payload["schema_version"] == "sca.report/v1"
 
 
+def test_version_uses_global_format(runner: CliRunner) -> None:
+    result = runner.invoke(cli.app, ["--format", "json", "version"])
+    assert result.exit_code == 0
+    assert json.loads(result.stdout)["version"] == "0.1.0"
+
+
 def test_readers_list_json(mock: MockCardBackend) -> None:
     result = invoke(mock, ["readers", "list", "--format", "json"])
     assert result.exit_code == 0

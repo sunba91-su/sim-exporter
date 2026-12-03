@@ -546,15 +546,16 @@ def report_compare(
 
 
 @app.command("version")
-def version(format: FormatOption = None) -> None:
+def version(ctx: typer.Context, format: FormatOption = None) -> None:
     """Print version and schema information."""
+    fmt = _fmt(ctx, format)
     payload = {
         "name": "sim-card-analyzer",
         "version": __version__,
         "python": platform.python_version(),
         "schema_version": REPORT_SCHEMA_VERSION,
     }
-    if (format or "rich").lower() == "json":
+    if fmt == "json":
         _emit(payload)
     else:
         console.print(
