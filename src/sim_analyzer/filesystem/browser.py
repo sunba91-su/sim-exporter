@@ -357,6 +357,8 @@ class FilesystemBrowser:
                 }, warnings
             if decoder in {"pcscf", "imsconfig"}:
                 items: Any = []
+                if not raw or all(byte == 0xFF for byte in raw):
+                    return [], warnings
                 for record in records:
                     try:
                         items.append([tlv.to_dict() for tlv in parse_tlv(bytes.fromhex(record.raw))])

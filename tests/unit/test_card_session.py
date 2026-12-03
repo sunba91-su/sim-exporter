@@ -8,7 +8,7 @@ from tests.mocks.mock_backend import ISIM_AID, USIM_AID, MockCardBackend
 from sim_analyzer.config import AppConfig
 from sim_analyzer.core.apdu import CommandAPDU, ResponseAPDU
 from sim_analyzer.core.card_session import CardSession
-from sim_analyzer.exceptions import CardRemovedError, PolicyViolationError
+from sim_analyzer.exceptions import CardRemovedError, CardUnpoweredError, PolicyViolationError
 from sim_analyzer.models import FileStructure
 
 
@@ -139,6 +139,37 @@ def test_reconnect_after_unpowered() -> None:
     assert session.connected is False
     session.connect()
     assert session.connected is True
+
+
+def test_connect_retries_transient_unpowered() -> None:
+    class FlakyBackend(MockCardBackend):
+        attempts = 0
+
+        def connect(self, *args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+            self.attempts += 1
+            if self.attempts == 1:
+                raise CardUnpoweredError("transient unpowered")
+            return super().connect(*args, **kwargs)
+
+    backend = FlakyBackend()
+    session = CardSession(backend, AppConfig(retries=1))
+    session.connect()
+    assert backend.attempts == 2
+
+
+def test_connect_retry_limit_is_respected() -> None:
+    class DeadBackend(MockCardBackend):
+        attempts = 0
+
+        def connect(self, *args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+            self.attempts += 1
+            raise CardUnpoweredError("still unpowered")
+
+    backend = DeadBackend()
+    session = CardSession(backend, AppConfig(retries=1))
+    with pytest.raises(CardUnpoweredError):
+        session.connect()
+    assert backend.attempts == 2
 
 
 def test_connection_context_manager() -> None:

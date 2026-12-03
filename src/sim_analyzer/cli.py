@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import platform
 from collections.abc import Iterator
@@ -196,6 +197,10 @@ def main(
         )
     except (ValidationError, ValueError) as exc:
         _handle_error(ConfigError(str(exc)), "rich")
+    logging.basicConfig(
+        level=logging.DEBUG if debug else (logging.INFO if verbose else logging.WARNING),
+        format="%(levelname)s %(name)s: %(message)s",
+    )
     ctx.obj = config
     if ctx.invoked_subcommand is None:
         typer.echo(ctx.get_help())

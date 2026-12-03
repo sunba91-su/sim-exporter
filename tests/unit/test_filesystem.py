@@ -111,6 +111,7 @@ def test_browser_scans_and_reads_public_files() -> None:
     assert by_path["USIM/EF.PNN"].record_count == 10
     assert len(by_path["USIM/EF.PNN"].records) == 10
     assert by_path["ISIM/EF.DOMAIN"].decoded == "ims.mnc008.mcc432.3gppnetwork.org"
+    assert by_path["ISIM/EF.P-CSCF"].decoded == []
 
 
 def test_browser_reports_not_found_separately() -> None:

@@ -10,7 +10,12 @@ from sim_analyzer.core.apdu import CommandAPDU, ResponseAPDU
 from sim_analyzer.core.backend import CardBackend
 from sim_analyzer.core.fcp import parse_fcp
 from sim_analyzer.core.policy import APDUPolicy, PolicyDecision
-from sim_analyzer.exceptions import CardRemovedError, SCAError
+from sim_analyzer.exceptions import (
+    CardRemovedError,
+    CardUnpoweredError,
+    CommunicationError,
+    SCAError,
+)
 from sim_analyzer.models import ApduLogEntry, FcpInfo, ReaderInfo
 
 
@@ -65,14 +70,26 @@ class CardSession:
         mode: str | None = None,
     ) -> ReaderInfo:
         with self.lock:
-            info = self.backend.connect(
-                self.config.reader if reader is None else reader,
-                protocol or self.config.protocol,
-                mode or self.config.share_mode,
-            )
-            self.reader_info = info
-            self.connected = True
-            return info
+            attempts = self.config.retries + 1
+            last_error: SCAError | None = None
+            for attempt in range(attempts):
+                try:
+                    info = self.backend.connect(
+                        self.config.reader if reader is None else reader,
+                        protocol or self.config.protocol,
+                        mode or self.config.share_mode,
+                    )
+                except (CardUnpoweredError, CommunicationError) as exc:
+                    last_error = exc
+                    if attempt + 1 < attempts:
+                        time.sleep(0.05 * (attempt + 1))
+                        continue
+                    raise
+                self.reader_info = info
+                self.connected = True
+                return info
+            assert last_error is not None
+            raise last_error
 
     def disconnect(self) -> None:
         with self.lock:
