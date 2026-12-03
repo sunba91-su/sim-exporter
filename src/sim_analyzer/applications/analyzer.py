@@ -11,6 +11,7 @@ from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.decoders.plmn import lookup_network
 from sim_analyzer.filesystem.browser import FilesystemBrowser
 from sim_analyzer.filesystem.discovery import discover_applications
+from sim_analyzer.security.metadata import build_security_metadata
 from sim_analyzer.models import (
     AnalysisReport,
     AtrInfo,
@@ -111,6 +112,8 @@ class CardAnalyzer:
 
         summary = USIMAnalyzer(files).summary()
         isim = ISIMAnalyzer(files).summary()
+        security = build_security_metadata(files, applications)
+        self._emit(progress, "security", "Summarizing read-only security metadata")
         report = AnalysisReport(
             redacted=self.config.redact,
             reader=reader,
@@ -120,7 +123,7 @@ class CardAnalyzer:
             files=files,
             network=network,
             services=services,
-            security=[],
+            security=security,
             apdu_log=self.session.apdu_log[:500],
             warnings=warnings,
             errors=errors,
