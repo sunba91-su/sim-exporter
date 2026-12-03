@@ -17,7 +17,15 @@ from sim_analyzer.decoders.network import (
 )
 from sim_analyzer.decoders.plmn import decode_plmn, decode_xplmn_act, lookup_network
 from sim_analyzer.decoders.services import TableName, decode_service_table
-from sim_analyzer.exceptions import MalformedDataError, SCAError
+from sim_analyzer.exceptions import (
+    AccessDeniedError,
+    CardRemovedError,
+    CardUnpoweredError,
+    CommunicationError,
+    MalformedDataError,
+    SCAError,
+    SharingViolationError,
+)
 from sim_analyzer.filesystem.discovery import app_key, discover_applications
 from sim_analyzer.filesystem.models import FileDefinition, TreeNode
 from sim_analyzer.filesystem.registry import all_definitions, registry_for
@@ -30,6 +38,7 @@ from sim_analyzer.models import (
     FileRecord,
     FileStatus,
     FileStructure,
+    OplEntry,
     PlmnEntry,
 )
 
@@ -80,6 +89,8 @@ class FilesystemBrowser:
             for app in ("MF", "USIM", "ISIM"):
                 application = apps_by_key.get(app)
                 if application is None:
+                    for definition in definitions or registry_for(app):
+                        entries.append(self._model_entry(definition))
                     continue
                 if not self._select_application(application):
                     for definition in definitions or registry_for(app):
@@ -125,6 +136,21 @@ class FilesystemBrowser:
         else:
             return False
         return bool(response.is_success)
+
+    def _model_entry(self, definition: FileDefinition) -> FileEntry:
+        return FileEntry(
+            path=definition.path,
+            fid=definition.fid_hex,
+            name=definition.name,
+            app=definition.app,
+            structure=definition.structure,
+            size=definition.size,
+            record_length=definition.record_length,
+            record_count=definition.record_count,
+            status=FileStatus.MODEL_ONLY,
+            readable=None,
+            warnings=["Standard-model entry; application/file was not physically verified."],
+        )
 
     def _unselected_entry(self, definition: FileDefinition, reason: str) -> FileEntry:
         return FileEntry(
@@ -205,59 +231,98 @@ class FilesystemBrowser:
         entry.status = FileStatus.CONFIRMED
 
         try:
-            raw, records = self._read_content(definition, fcp)
-        except SCAError as exc:
+            raw, records, partial, read_warnings = self._read_content(definition, fcp)
+        except AccessDeniedError as exc:
             entry.status = FileStatus.RESTRICTED
             entry.readable = False
             entry.reason = str(exc)
             return entry
+        except (CardRemovedError, CardUnpoweredError, CommunicationError, SharingViolationError):
+            raise
+        except SCAError as exc:
+            entry.status = FileStatus.UNKNOWN
+            entry.readable = None
+            entry.reason = str(exc)
+            return entry
         entry.raw = raw.hex().upper() if raw else ""
         entry.records = records
+        entry.partial = partial
+        entry.warnings.extend(read_warnings)
         decoded, warnings = self._decode(definition, raw, records, context)
         entry.decoded = decoded
         entry.warnings.extend(warnings)
-        entry.status = FileStatus.READABLE if raw or records else FileStatus.CONFIRMED
-        entry.readable = True
+        if partial:
+            entry.status = FileStatus.CONFIRMED
+            entry.readable = False
+            if not entry.reason:
+                entry.reason = "Partial read; expected size or record count was not reached"
+        else:
+            entry.status = FileStatus.READABLE if raw or records else FileStatus.CONFIRMED
+            entry.readable = True
         self._apply_public_metadata(entry, definition)
         return entry
 
     def _read_content(
         self, definition: FileDefinition, fcp: FcpInfo | None
-    ) -> tuple[bytes, list[FileRecord]]:
+    ) -> tuple[bytes, list[FileRecord], bool, list[str]]:
         assert self.session is not None
+        warnings: list[str] = []
         structure = fcp.structure if fcp and fcp.structure != FileStructure.UNKNOWN else definition.structure
         is_record_file = structure in (FileStructure.LINEAR_FIXED, FileStructure.CYCLIC)
         if not is_record_file and fcp and fcp.record_count:
             is_record_file = True
         if is_record_file:
-            count = (fcp.record_count if fcp else None) or definition.record_count
+            expected_count = (fcp.record_count if fcp else None) or definition.record_count
             length = (fcp.record_length if fcp else None) or definition.record_length or 0x100
             records: list[FileRecord] = []
-            if count is None:
-                # Record files in the allowlisted registry may have unknown
-                # counts; stop at the first absent record.
-                count = 64
-            for number in range(1, count + 1):
+            limit = expected_count or 64
+            partial = False
+            for number in range(1, limit + 1):
                 response = self.session.read_record(number, min(length or 0x100, 0x100))
-                if response.status_word in (0x6A83, 0x6A82) and count == 64:
+                if response.status_word in (0x6A83, 0x6A82):
+                    if expected_count is not None:
+                        partial = True
+                        warnings.append(
+                            f"Expected {expected_count} records but record {number} is absent"
+                        )
                     break
                 if not response.is_success:
                     if not records:
+                        if response.status_word in (0x6982, 0x6985, 0x6986):
+                            raise AccessDeniedError(
+                                f"READ RECORD {number} returned {response.sw_hex}: {response.info.meaning}"
+                            )
                         raise SCAError(
                             f"READ RECORD {number} returned {response.sw_hex}: {response.info.meaning}"
                         )
+                    partial = True
+                    warnings.append(
+                        f"READ RECORD {number} failed after {len(records)} records: {response.sw_hex}"
+                    )
                     break
+                if response.data and len(response.data) < min(length or 0x100, 0x100):
+                    partial = True
+                    warnings.append(f"Record {number} is shorter than expected ({len(response.data)} bytes)")
                 records.append(
                     FileRecord(number=number, raw=response.data.hex().upper())
                 )
+            if expected_count is None and len(records) == limit:
+                partial = True
+                warnings.append("Record scan reached the 64-record safety cap")
+            if expected_count is not None and len(records) < expected_count:
+                partial = True
             raw = b"".join(bytes.fromhex(record.raw) for record in records)
-            return raw, records
-        size = (fcp.size if fcp else None) or definition.size
-        if size is None:
-            size = min(0x100, 4096)
-        if size > 4096:
-            size = 4096
-        resolved_size = size or 0x100
+            return raw, records, partial, warnings
+        expected_size = (fcp.size if fcp else None) or definition.size
+        partial = False
+        if expected_size is None:
+            resolved_size = 0x100
+        else:
+            resolved_size = expected_size
+        if resolved_size > 4096:
+            resolved_size = 4096
+            partial = True
+            warnings.append(f"Read capped at 4096 of {expected_size} bytes")
         data = bytearray()
         while len(data) < resolved_size:
             chunk_size = min(0x100, resolved_size - len(data))
@@ -266,14 +331,25 @@ class FilesystemBrowser:
                 break
             if not response.is_success:
                 if not data:
+                    if response.status_word in (0x6982, 0x6985, 0x6986):
+                        raise AccessDeniedError(
+                            f"READ BINARY returned {response.sw_hex}: {response.info.meaning}"
+                        )
                     raise SCAError(
                         f"READ BINARY returned {response.sw_hex}: {response.info.meaning}"
                     )
+                partial = True
+                warnings.append(
+                    f"READ BINARY failed after {len(data)} bytes: {response.sw_hex}"
+                )
                 break
             if not response.data:
                 break
             data.extend(response.data)
-        return bytes(data), []
+        if expected_size is not None and len(data) < min(expected_size, 4096):
+            partial = True
+            warnings.append(f"Read {len(data)} of {expected_size} expected bytes")
+        return bytes(data), [], partial, warnings
 
     def _decode(
         self,
@@ -304,15 +380,18 @@ class FilesystemBrowser:
                 context["pnn"] = names
                 return names, warnings
             if decoder == "opl":
-                opl = [
-                    entry
-                    for record in records
-                    if (entry := decode_opl_record(record.raw)) is not None
-                ]
+                decoded_by_number: dict[int, OplEntry] = {}
+                for record in records:
+                    entry = decode_opl_record(record.raw)
+                    if entry is not None:
+                        entry = entry.model_copy(update={"record": record.number})
+                        decoded_by_number[record.number] = entry
                 pnn = context.get("pnn", [])
-                correlated = correlate_pnn_opl(pnn, opl) if pnn else opl
-                for record, entry in zip(records, correlated, strict=False):
-                    record.decoded = entry.model_dump()
+                correlated = correlate_pnn_opl(pnn, list(decoded_by_number.values()))
+                by_number = {entry.record: entry for entry in correlated}
+                for record in records:
+                    entry = by_number.get(record.number)
+                    record.decoded = entry.model_dump() if entry is not None else None
                 return correlated, warnings
             if decoder == "plmn_act":
                 entries: list[PlmnEntry] = []

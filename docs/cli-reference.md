@@ -7,16 +7,18 @@ Entry point: `sca` (also `python -m sim_analyzer`).
 ```text
 --reader TEXT          Reader name or index
 --protocol TEXT        T=0, T=1, or auto (default auto)
---timeout INTEGER      APDU timeout milliseconds (default 10000)
+--timeout INTEGER      Operation timeout budget in ms (default 10000; advisory with PySCard)
 --verbose, -v          Increase verbosity
 --debug                Debug logging
 --redact/--no-redact   Redact public identifiers (default redact)
 --offline/--no-offline Offline is mandatory; disabling is rejected
---format, -f TEXT      rich, json, csv, markdown, html
+--reset-card           Actively reset the card on connect (default: leave card untouched)
+--format, -f TEXT      rich or json for most commands; reports also csv/markdown/html
 ```
 
 Global options may appear before a command. Leaf commands also accept `--format` for
-convenience, e.g. `sca card info --format json`.
+convenience, e.g. `sca card info --format json`. Leaf commands reject unsupported formats
+instead of silently printing Rich output; use `report generate` for CSV/Markdown/HTML.
 
 ## Commands
 

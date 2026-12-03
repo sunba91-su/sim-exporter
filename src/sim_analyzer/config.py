@@ -48,6 +48,7 @@ class AppConfig(BaseModel):
     offline: Literal[True] = True
     allow_writes: Literal[False] = False
     share_mode: Literal["shared", "exclusive"] = "shared"
+    reset_card: bool = False
     verbose: int = Field(default=0, ge=0, le=2)
     debug: bool = False
     output_format: Literal["rich", "json", "csv", "markdown", "html"] = "rich"

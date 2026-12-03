@@ -33,7 +33,15 @@ def to_html(report: AnalysisReport, *, redact: bool = True) -> str:
         [app.name, app.aid, app.kind.value, app.source] for app in data.applications
     ]
     file_rows: list[list[object]] = [
-        [entry.path, entry.fid, entry.status.value, entry.size, entry.record_count, entry.decoded]
+        [
+            entry.path,
+            entry.fid,
+            entry.status.value,
+            entry.size,
+            entry.record_count,
+            "yes" if entry.partial else "no",
+            entry.decoded,
+        ]
         for entry in data.files
     ]
     network_rows: list[list[object]] = [
@@ -99,7 +107,7 @@ ul {{ margin: 0; }}
 <section><h2>Reader and Card</h2>{_table(["Field", "Value"], card_rows)}</section>
 <section><h2>ATR</h2><p class="mono">{_e(atr_raw)}</p></section>
 <section><h2>Applications</h2>{_table(["Name", "AID", "Kind", "Source"], app_rows)}</section>
-<section><h2>Verified File Inventory</h2>{_table(["Path", "FID", "Status", "Size", "Records", "Decoded"], file_rows)}</section>
+<section><h2>Verified File Inventory</h2>{_table(["Path", "FID", "Status", "Size", "Records", "Partial", "Decoded"], file_rows)}</section>
 <section><h2>Network</h2>{_table(["Field", "Value"], network_rows)}</section>
 <section><h2>Services</h2>{_table(["Table", "Raw", "Available", "Enabled"], service_rows)}</section>
 <section><h2>Security Metadata</h2>{_table(["File", "Lifecycle", "Compact", "Notes"], security_rows)}</section>

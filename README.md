@@ -10,6 +10,7 @@ redacted by default.
 
 > **Version 1 is strictly read-only.** There is no UPDATE, DELETE, PIN verification,
 > ADM recovery, authentication, applet installation, cloning, or secret extraction path.
+> Connections use `SCARD_LEAVE_CARD` by default; active card reset requires `--reset-card`.
 
 ## Verified baseline
 
@@ -108,8 +109,8 @@ identities, location caches, or SMS content.
 ## Quality gate
 
 ```text
-257 passed
-86.77% coverage (measured modules; TUI excluded)
+274 passed
+86.90% coverage (measured modules; TUI excluded)
 Ruff: All checks passed
 mypy: Success: no issues found in 50 source files
 ```

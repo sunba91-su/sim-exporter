@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import pytest
 from tests.mocks.mock_backend import MockCardBackend
 
 from sim_analyzer.applications.analyzer import CardAnalyzer
 from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.integrations.pysim_adapter import PySimAdapter
-from sim_analyzer.models import FcpInfo, FileStructure
+from sim_analyzer.models import DecodedField, FcpInfo, FileEntry, FileStructure
 from sim_analyzer.security.metadata import build_security_metadata, metadata_from_fcp
 from sim_analyzer.security.redaction import Redactor, mask_identifier, stable_fingerprint
 
@@ -95,6 +96,31 @@ def test_build_security_metadata_includes_applications() -> None:
     assert any("Security Domain" in item.file for item in metadata)
 
 
+def test_redaction_covers_nested_sensitive_models_and_files() -> None:
+    session = CardSession(MockCardBackend())
+    session.connect()
+    report = CardAnalyzer(session).analyze()
+    report.card.imsi = "432201234567890"
+    report.files.append(
+        FileEntry(
+            path="USIM/EF.IMSI",
+            fid="6F07",
+            name="EF.IMSI",
+            raw="2143658709",
+            decoded={"imsi": "432201234567890"},
+            fields=[DecodedField(name="imsi", value="432201234567890")],
+        )
+    )
+    redacted = Redactor().redact_report(report)
+    dumped = redacted.model_dump_json()
+    assert "432201234567890" not in dumped
+    assert redacted.card.imsi is not None and "*" in redacted.card.imsi
+    entry = next(item for item in redacted.files if item.name == "EF.IMSI")
+    assert entry.raw is not None and "*" in entry.raw
+    assert entry.decoded is not None and "*" in str(entry.decoded)
+    assert entry.fields[0].value is not None and "*" in str(entry.fields[0].value)
+
+
 def test_pysim_adapter_absence_is_safe() -> None:
     adapter = PySimAdapter()
     assert adapter.available is False
@@ -105,3 +131,10 @@ def test_pysim_adapter_can_report_explicit_path(monkeypatch: object) -> None:
     adapter = PySimAdapter(path="/nonexistent/pysim")
     assert adapter.available is False
     assert adapter.load_error is not None
+
+
+def test_pysim_adapter_reads_environment_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SCA_PYSIM_PATH", "/nonexistent/from-env")
+    adapter = PySimAdapter()
+    assert adapter.path == "/nonexistent/from-env"
+    assert adapter.available is False

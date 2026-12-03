@@ -33,7 +33,21 @@ class FilesystemPane(Vertical):
     def update_report(self, report: AnalysisReport, **kwargs: object) -> None:
         self.report = report
         self.entries = report.files
+        if self._selected is not None and not any(
+            entry.path == self._selected.path and entry.fid == self._selected.fid
+            for entry in self.entries
+        ):
+            self._selected = None
         self._rebuild()
+
+    def clear_content(self) -> None:
+        self.entries = []
+        self.report = None
+        self._selected = None
+        with contextlib.suppress(Exception):
+            self.query_one("#fs-tree", Tree).clear()
+            self.query_one("#file-meta", Static).update("No current snapshot.")
+            self.query_one("#file-data", Static).update("")
 
     def _rebuild(self) -> None:
         try:
@@ -91,11 +105,14 @@ class FilesystemPane(Vertical):
         metadata.add_row("Size", str(entry.size if entry.size is not None else "-"))
         metadata.add_row("Records", str(entry.record_count if entry.record_count is not None else len(entry.records)))
         metadata.add_row("Readable", str(entry.readable))
+        metadata.add_row("Partial", "yes" if entry.partial else "no")
         if entry.fcp:
             metadata.add_row("Lifecycle", entry.fcp.lifecycle or "-")
             metadata.add_row("Security", str(entry.fcp.security_attributes))
         if entry.reason:
             metadata.add_row("Reason", entry.reason)
+        if entry.warnings:
+            metadata.add_row("Warnings", "; ".join(entry.warnings))
         raw = entry.raw or ""
         if raw and all(character in "0123456789ABCDEF" for character in raw.upper()):
             try:
@@ -121,10 +138,21 @@ class FileInspectorPane(ReportPane):
 
     def update_report(self, report: AnalysisReport, **kwargs: object) -> None:
         super().update_report(report, **kwargs)  # type: ignore[arg-type]
+        if self.entry is not None and not any(
+            candidate.path == self.entry.path and candidate.fid == self.entry.fid
+            for candidate in report.files
+        ):
+            self.entry = None
         if self.entry is None:
             self.entry = next((item for item in report.files if item.readable), None)
         if self.entry is not None:
             self.show_entry(self.entry)
+        else:
+            self.update("No verified file selected.")
+
+    def clear_content(self) -> None:
+        self.entry = None
+        self.update("No current snapshot.")
 
     def show_entry(self, entry: FileEntry) -> None:
         self.entry = entry
@@ -136,6 +164,8 @@ class FileInspectorPane(ReportPane):
         table.add_row("Status", status_text(entry.status.value))
         table.add_row("Structure", entry.structure.value)
         table.add_row("Size", str(entry.size))
+        table.add_row("Partial", "yes" if entry.partial else "no")
+        table.add_row("Warnings", "; ".join(entry.warnings) or "-")
         table.add_row("Decoded", str(entry.decoded))
         table.add_row("Raw", entry.raw or "-")
         self.update(Panel(table, title="File Inspector"))

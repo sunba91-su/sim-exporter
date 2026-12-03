@@ -17,6 +17,7 @@ def test_default_config_is_read_only_offline_and_redacted() -> None:
     assert config.allow_writes is False
     assert config.timeout_ms == 10_000
     assert config.retries == 2
+    assert config.reset_card is False
 
 
 @pytest.mark.parametrize(

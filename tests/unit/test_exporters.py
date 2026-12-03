@@ -82,6 +82,21 @@ def test_markdown_escapes_pipe_characters() -> None:
     assert "operator\\|name" in text
 
 
+def test_markdown_escapes_card_controlled_html() -> None:
+    report = fixture_report()
+    report.network.spn = "<script>alert(1)</script>"
+    text = to_markdown(report)
+    assert "<script>alert(1)</script>" not in text
+    assert "&lt;script&gt;" in text
+
+
+def test_csv_neutralizes_spreadsheet_formulas() -> None:
+    report = fixture_report()
+    report.network.spn = "=HYPERLINK(\"http://example.invalid\")"
+    text = to_csv(report)
+    assert "'=HYPERLINK" in text
+
+
 def test_html_is_standalone_and_escaped() -> None:
     report = fixture_report()
     report.network.spn = "<script>alert(1)</script>"

@@ -50,10 +50,16 @@ def test_version_uses_global_format(runner: CliRunner) -> None:
     assert json.loads(result.stdout)["version"] == "0.1.0"
 
 
-def test_markdown_alias_is_accepted_globally(mock: MockCardBackend) -> None:
-    result = invoke(mock, ["--format", "md", "readers", "list"])
+def test_markdown_alias_is_accepted_for_reports(mock: MockCardBackend) -> None:
+    result = invoke(mock, ["--format", "md", "report", "generate", "--stdout"])
     assert result.exit_code == 0
-    assert "AU9540" in result.stdout
+    assert "# SIM Card Analyzer Report" in result.stdout
+
+
+def test_non_json_format_is_rejected_for_leaf_commands(mock: MockCardBackend) -> None:
+    result = invoke(mock, ["readers", "list", "--format", "csv"])
+    assert result.exit_code == 2
+    assert "Unsupported format" in result.stdout
 
 
 def test_readers_list_json(mock: MockCardBackend) -> None:

@@ -68,9 +68,15 @@ stop at the first absent record.
 
 ## Access restrictions
 
-A failed SELECT or READ becomes `RESTRICTED`; it does not become a fabricated empty
-file. FCP security attributes are preserved as metadata. A successful read does not
-prove update or administrative permission.
+A failed SELECT or READ becomes `RESTRICTED` only for access-condition status words
+(6982/6985/6986); it does not become a fabricated empty file. Transport/removal failures
+propagate as typed errors. FCP security attributes are preserved as metadata. A
+successful read does not prove update or administrative permission.
+
+Partial reads are explicit: if fewer bytes/records are available than FCP/registry
+expects, `partial=true`, a warning is attached, and the file is `CONFIRMED` rather than
+`READABLE`. Transparent reads are capped at 4096 bytes; record scans without FCP metadata
+are capped at 64 records. Both caps are reported.
 
 ## Secret-bearing files
 

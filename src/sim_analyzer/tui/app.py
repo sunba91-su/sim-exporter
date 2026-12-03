@@ -153,6 +153,12 @@ class SCAApp(App[None]):
         if isinstance(payload, BaseException):
             self.last_error = f"{type(payload).__name__}: {payload}"
             self.notify(self.last_error, severity="error", timeout=8)
+            self.report = None
+            self.display_report = None
+            self.readers = []
+            self.doctor = None
+            self.selected_file = None
+            self._clear_views()
             dashboard = self.query_one(DashboardPane)
             dashboard.update(
                 Panel(
@@ -167,6 +173,17 @@ class SCAApp(App[None]):
         self.display_report = Redactor(redact=self.config.redact).redact_report(report)
         self.readers = readers
         self.doctor = doctor
+        if self.selected_file is not None:
+            current = next(
+                (
+                    entry
+                    for entry in self.display_report.files
+                    if entry.path == self.selected_file.path
+                    and entry.fid == self.selected_file.fid
+                ),
+                None,
+            )
+            self.selected_file = current
         self.refresh_views()
         self.notify(
             f"Loaded {len(report.applications)} applications and {len(report.files)} files",
@@ -181,6 +198,14 @@ class SCAApp(App[None]):
             updater = getattr(pane, "update_report", None)
             if updater is not None:
                 updater(self.display_report, readers=self.readers, doctor=self.doctor)
+
+    def _clear_views(self) -> None:
+        for pane in self.query(".report-pane"):
+            clearer = getattr(pane, "clear_content", None)
+            if clearer is not None:
+                clearer()
+        inspector = self.query_one(FileInspectorPane)
+        inspector.entry = None
 
     def set_selected_file(self, entry: FileEntry) -> None:
         self.selected_file = entry

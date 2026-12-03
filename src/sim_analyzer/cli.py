@@ -63,7 +63,11 @@ console = Console()
 VALID_FORMATS = {"rich", "json", "csv", "markdown", "md", "html"}
 FormatOption = Annotated[
     str | None,
-    typer.Option("--format", "-f", help="Output format: rich, json, csv, markdown, html."),
+    typer.Option(
+        "--format",
+        "-f",
+        help="Output format: rich or json; report generate also supports csv, markdown, html.",
+    ),
 ]
 
 
@@ -92,12 +96,19 @@ def _config(ctx: typer.Context) -> AppConfig:
     return AppConfig()
 
 
-def _fmt(ctx: typer.Context, local: str | None = None) -> str:
+def _fmt(
+    ctx: typer.Context,
+    local: str | None = None,
+    *,
+    allowed: tuple[str, ...] = ("rich", "json"),
+) -> str:
     value = (local or _config(ctx).output_format).lower()
-    if value not in VALID_FORMATS:
+    if value == "md":
+        value = "markdown"
+    if value not in allowed:
         console.print(
-            f"[bold red]Error:[/bold red] Unsupported format {value!r}; "
-            "use rich, json, csv, markdown, or html"
+            f"[bold red]Error:[/bold red] Unsupported format {value!r} for this command; "
+            f"choose {', '.join(allowed)}"
         )
         raise typer.Exit(2)
     return value
@@ -172,6 +183,13 @@ def main(
         bool, typer.Option("--redact/--no-redact", help="Redact public identifiers.")
     ] = True,
     offline: Annotated[bool, typer.Option("--offline/--no-offline")] = True,
+    reset_card: Annotated[
+        bool,
+        typer.Option(
+            "--reset-card/--no-reset-card",
+            help="Actively reset the card on connect (default: leave card state untouched).",
+        ),
+    ] = False,
     fmt: Annotated[
         str | None,
         typer.Option("--format", "-f", help="Global output format."),
@@ -179,11 +197,11 @@ def main(
 ) -> None:
     if fmt is not None and fmt.lower() not in VALID_FORMATS:
         _handle_error(ConfigError(f"Unsupported format {fmt!r}"), "rich")
+    if fmt is not None and fmt.lower() == "md":
+        fmt = "markdown"
     if not offline:
         _handle_error(ConfigError("SCA is offline-only; --no-offline is not supported"), "rich")
     global_format = fmt.lower() if fmt else "rich"
-    if global_format == "md":
-        global_format = "markdown"
     try:
         config = AppConfig(
             reader=reader,
@@ -193,6 +211,7 @@ def main(
             debug=debug,
             redact=redact,
             offline=True,
+            reset_card=reset_card,
             output_format=global_format,  # type: ignore[arg-type]
         )
     except (ValidationError, ValueError) as exc:
@@ -492,9 +511,13 @@ def report_generate(
     stdout: Annotated[bool, typer.Option("--stdout", help="Print report to stdout.")] = False,
 ) -> None:
     """Generate a sanitized local report."""
-    requested = _fmt(ctx, format)
+    requested = _fmt(
+        ctx,
+        format,
+        allowed=("rich", "json", "csv", "markdown", "html"),
+    )
     config = _config(ctx)
-    export_format = "markdown" if requested == "rich" else ("markdown" if requested == "md" else requested)
+    export_format = "markdown" if requested == "rich" else requested
     if export_format not in {"json", "csv", "markdown", "html"}:
         _handle_error(ConfigError(f"{requested} is not an export format"), requested)
         return

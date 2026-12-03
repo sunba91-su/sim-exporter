@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib
+import os
 import sys
 from types import ModuleType
 from typing import Any
@@ -15,7 +16,7 @@ class PySimAdapter:
     """
 
     def __init__(self, path: str | None = None) -> None:
-        self.path = path
+        self.path = path or os.environ.get("SCA_PYSIM_PATH")
         self.load_error: str | None = None
         self._module: ModuleType | None = None
         self._load()

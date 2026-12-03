@@ -266,6 +266,8 @@ class MockCardBackend:
         reader: str | int | None = None,
         protocol: str = "auto",
         mode: str = "shared",
+        *,
+        reset: bool = False,
     ) -> ReaderInfo:
         if self.connect_error:
             raise self.connect_error
@@ -277,6 +279,7 @@ class MockCardBackend:
         if self.protocol == "auto":
             self.protocol = "T=0"
         self.share_mode = mode
+        self.last_reset = reset
         self.connected = True
         self._current_app = "MF"
         self._selected = None
@@ -292,7 +295,11 @@ class MockCardBackend:
 
     def reconnect(self) -> ReaderInfo:
         self.connected = False
-        return self.connect(protocol=self.protocol, mode=self.share_mode)
+        return self.connect(
+            protocol=self.protocol,
+            mode=self.share_mode,
+            reset=getattr(self, "last_reset", False),
+        )
 
     def disconnect(self) -> None:
         self.connected = False

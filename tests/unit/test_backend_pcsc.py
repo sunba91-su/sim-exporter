@@ -22,10 +22,12 @@ class FakeConnection:
         self.connected = False
         self.protocol = 1
         self.commands: list[list[int]] = []
+        self.connect_kwargs: dict[str, object] = {}
 
     def connect(self, **kwargs: object) -> None:
         if self.fail_connect:
             raise self.fail_connect
+        self.connect_kwargs = kwargs
         self.connected = True
 
     def getATR(self) -> list[int]:
@@ -124,6 +126,28 @@ def test_connect_transmit_disconnect(monkeypatch: pytest.MonkeyPatch) -> None:
     backend.connect(protocol="auto")
     backend.reconnect()
     assert backend.connected is True
+
+
+def test_connect_defaults_to_leave_card(monkeypatch: pytest.MonkeyPatch) -> None:
+    from smartcard import scard
+
+    connection = FakeConnection()
+    backend = PcscBackend()
+    monkeypatch.setattr(backend, "_select_reader", lambda selector: FakeReader(connection))
+    monkeypatch.setattr(backend, "list_readers", lambda: [])
+    backend.connect()
+    assert connection.connect_kwargs["disposition"] == scard.SCARD_LEAVE_CARD
+
+
+def test_connect_reset_is_opt_in(monkeypatch: pytest.MonkeyPatch) -> None:
+    from smartcard import scard
+
+    connection = FakeConnection()
+    backend = PcscBackend()
+    monkeypatch.setattr(backend, "_select_reader", lambda selector: FakeReader(connection))
+    monkeypatch.setattr(backend, "list_readers", lambda: [])
+    backend.connect(reset=True)
+    assert connection.connect_kwargs["disposition"] == scard.SCARD_RESET_CARD
 
 
 def test_connect_failure_is_translated(monkeypatch: pytest.MonkeyPatch) -> None:

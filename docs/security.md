@@ -40,8 +40,11 @@ observes configured PLMN lists and names, not live registration. SCA therefore r
 
 Default redaction:
 
-- masks ICCID in `card` and `MF/EF.ICCID`
-- masks IMSI/MSISDN-like keys recursively
+- traverses every Pydantic report section, nested model, dict, list, file field, and
+  decoded structure
+- masks ICCID/IMSI/MSISDN/IMPI/IMPU-style keys by name
+- masks sensitive file names (`EF.ICCID`, `EF.IMSI`, `EF.MSISDN`, key/identity files),
+  including raw and record data
 - replaces APDU response payloads while retaining command, status word, timing, and
   policy decision
 - records `redacted: true` in the report

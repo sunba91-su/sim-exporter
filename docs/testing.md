@@ -12,8 +12,8 @@ make typecheck
 ## Current results
 
 ```text
-257 passed, 1 opt-in hardware test skipped
-86.77% total coverage (measured modules)
+274 passed, 1 opt-in hardware test skipped
+86.90% total coverage (measured modules)
 Ruff: All checks passed
 mypy: Success: no issues found in 50 source files
 ```

@@ -103,7 +103,26 @@ def parse_tlv(data: bytes | bytearray, *, strict: bool = False, _depth: int = 0)
                 )
             )
             break
-        length, offset, indefinite, length_warning = _read_length(raw_data, offset, strict=strict)
+        try:
+            length, offset, indefinite, length_warning = _read_length(
+                raw_data, offset, strict=strict
+            )
+        except MalformedDataError as exc:
+            if strict:
+                raise
+            remainder = raw_data[start:]
+            tlvs.append(
+                Tlv(
+                    tag=tag,
+                    tag_bytes=tag_bytes,
+                    length=len(remainder),
+                    value=remainder,
+                    raw=remainder,
+                    truncated=True,
+                    warning=str(exc),
+                )
+            )
+            break
         if indefinite:
             value = raw_data[offset:]
             offset = len(raw_data)

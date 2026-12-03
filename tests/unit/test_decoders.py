@@ -20,6 +20,7 @@ from sim_analyzer.decoders.plmn import (
 )
 from sim_analyzer.decoders.services import decode_service_table
 from sim_analyzer.exceptions import MalformedDataError
+from sim_analyzer.models import OplEntry
 
 
 def test_iccid_decodes_nibble_swapped_bcd_and_luhn() -> None:
@@ -131,6 +132,35 @@ def test_opl_records_and_correlation() -> None:
 
 def test_opl_unused_record() -> None:
     assert decode_opl_record(b"\xff" * 8) is None
+
+
+def test_correlate_preserves_physical_record_numbers() -> None:
+    opl = [
+        OplEntry(
+            record=2,
+            mcc="432",
+            mnc="11",
+            plmn="432-11",
+            lac_min="0000",
+            lac_max="FFFE",
+            pnn_record=2,
+        ),
+        OplEntry(
+            record=4,
+            mcc="432",
+            mnc="35",
+            plmn="432-35",
+            lac_min="0000",
+            lac_max="FFFE",
+            pnn_record=3,
+        ),
+    ]
+    correlated = correlate_pnn_opl(
+        ["name-1", "name-2", "name-3"],
+        opl,
+    )
+    assert [entry.record for entry in correlated] == [2, 4]
+    assert [entry.network_name for entry in correlated] == ["name-2", "name-3"]
 
 
 def test_spn_flags_and_text() -> None:

@@ -85,7 +85,12 @@ class CardBackend(Protocol):
     def list_readers(self) -> list[ReaderInfo]: ...
 
     def connect(
-        self, reader: str | int | None = None, protocol: str = "auto", mode: str = "shared"
+        self,
+        reader: str | int | None = None,
+        protocol: str = "auto",
+        mode: str = "shared",
+        *,
+        reset: bool = False,
     ) -> ReaderInfo: ...
 
     def transmit(self, apdu: CommandAPDU) -> ResponseAPDU: ...
@@ -108,6 +113,7 @@ class PcscBackend:
         self._reader_name: str | None = None
         self._protocol = "auto"
         self._share_mode = "shared"
+        self._reset = False
         self._atr = b""
 
     @property
@@ -182,16 +188,32 @@ class PcscBackend:
         raise NoReaderError(f"No reader matching {selector!r}")
 
     def connect(
-        self, reader: str | int | None = None, protocol: str = "auto", mode: str = "shared"
+        self,
+        reader: str | int | None = None,
+        protocol: str = "auto",
+        mode: str = "shared",
+        *,
+        reset: bool = False,
     ) -> ReaderInfo:
-        from smartcard.CardConnection import CardConnection
-        from smartcard.scard import SCARD_RESET_CARD, SCARD_SHARE_EXCLUSIVE, SCARD_SHARE_SHARED
+        try:
+            from smartcard.CardConnection import CardConnection
+            from smartcard.scard import (
+                SCARD_LEAVE_CARD,
+                SCARD_RESET_CARD,
+                SCARD_SHARE_EXCLUSIVE,
+                SCARD_SHARE_SHARED,
+            )
 
-        selected = self._select_reader(reader)
-        self._reader_name = str(selected)
-        self._protocol = protocol
-        self._share_mode = mode
-        connection = selected.createConnection()
+            selected = self._select_reader(reader)
+            self._reader_name = str(selected)
+            self._protocol = protocol
+            self._share_mode = mode
+            self._reset = reset
+            connection = selected.createConnection()
+        except SCAError:
+            raise
+        except Exception as exc:
+            raise translate_scard_error(getattr(exc, "hresult", None), str(exc)) from exc
         protocol_value = {
             "T=0": CardConnection.T0_protocol,
             "T=1": CardConnection.T1_protocol,
@@ -202,7 +224,7 @@ class PcscBackend:
             connection.connect(
                 protocol=protocol_value,
                 mode=share,
-                disposition=SCARD_RESET_CARD,
+                disposition=SCARD_RESET_CARD if reset else SCARD_LEAVE_CARD,
             )
             self._connection = connection
             self._connected = True
@@ -251,4 +273,9 @@ class PcscBackend:
 
     def reconnect(self) -> ReaderInfo:
         self.disconnect()
-        return self.connect(self._reader_name, self._protocol, self._share_mode)
+        return self.connect(
+            self._reader_name,
+            self._protocol,
+            self._share_mode,
+            reset=self._reset,
+        )

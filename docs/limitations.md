@@ -34,6 +34,9 @@ a deliberate safety property.
   FCP metadata is missing.
 - Large PNN/network-name variants may include optional tags that are preserved but not
   semantically expanded.
+- `--timeout` is advisory: PySCard does not expose a hard per-transmit timeout.
+- Model-only entries are included for applications that are not selectable; they are
+  never presented as physically verified.
 
 ## Security metadata
 

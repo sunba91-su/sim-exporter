@@ -30,6 +30,7 @@ def test_live_reader_atr_and_select_mf() -> None:
         atr = parse_atr(session.atr)
         assert atr.raw
         response = session.select_file(0x3F00)
-        assert response.status_word in {0x9000, 0x6A82}
+        assert response.status_word == 0x9000
+        assert response.data
     finally:
         session.disconnect()

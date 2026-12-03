@@ -80,7 +80,10 @@ def correlate_pnn_opl(
         name = None
         if pnn_index is not None and 1 <= pnn_index <= len(pnn_records):
             name = pnn_records[pnn_index - 1]
-        correlated.append(opl.model_copy(update={"record": index, "network_name": name}))
+        record_number = opl.record if opl.record > 0 else index
+        correlated.append(
+            opl.model_copy(update={"record": record_number, "network_name": name})
+        )
     return correlated
 
 

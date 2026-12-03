@@ -80,10 +80,15 @@ payloads by default while preserving command, SW, timing, and policy evidence.
 ## Timeouts and recovery
 
 PySCard does not expose a per-transmit timeout through `CardConnection.transmit`.
-`--timeout` is stored in configuration and used by higher-level orchestration boundaries.
+`--timeout` is therefore an advisory operation budget; it is not a hard per-APDU timer.
+Connection retries (default 2) apply only to transient unpowered/communication connect
+failures, never to authentication or security operations.
+
+By default a connection uses `SCARD_LEAVE_CARD`, preserving shared-card state. The
+`--reset-card` opt-in uses `SCARD_RESET_CARD` and is documented as an active side effect.
+
 Card removal, unpowered card, sharing violation, and protocol mismatch are translated
-to typed errors; the session is marked disconnected after removal. There are no retries
-for security/authentication operations because no such operation is allowed.
+to typed errors; the session is marked disconnected after transport failures.
 
 ## Serialization
 

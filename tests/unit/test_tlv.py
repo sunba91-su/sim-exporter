@@ -55,6 +55,12 @@ def test_truncated_tlv_raises_in_strict_mode() -> None:
         parse_tlv(bytes.fromhex("620A0102"), strict=True)
 
 
+def test_truncated_length_field_is_flagged_leniently() -> None:
+    tlvs = parse_tlv(b"\x62", strict=False)
+    assert tlvs[0].truncated is True
+    assert tlvs[0].warning is not None
+
+
 def test_indefinite_length_is_rejected() -> None:
     with pytest.raises(MalformedDataError):
         parse_tlv(bytes.fromhex("62800102"), strict=True)

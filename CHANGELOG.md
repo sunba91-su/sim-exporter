@@ -20,13 +20,28 @@ Format follows Keep a Changelog; versioning follows Semantic Versioning.
 - 16-pane Textual TUI with background scanning and a filterable filesystem tree.
 - Installable deterministic mock card backend (`SCA_BACKEND=mock`).
 - Fedora installer, doctor script, Makefile, and comprehensive documentation.
-- 257 automated tests and 86.77% line/branch coverage across measured modules.
+- 274 automated tests and 86.90% line/branch coverage across measured modules.
 
 ### Security
 
 - No write, PIN, ADM, authentication, applet, cloning, or secret-extraction path.
 - APDU policy rejects mutating/authentication classes before the backend sees them.
+- Cards are not reset by default; `--reset-card` is an explicit opt-in.
 - No telemetry, cloud calls, or normal-runtime network access.
+
+### Fixed after independent review
+
+- PC/SC defaults to `SCARD_LEAVE_CARD`; reset is opt-in and documented.
+- OPL correlation preserves physical record numbers and leaves blank records blank.
+- Partial/truncated reads are flagged and no longer reported as fully readable.
+- Access-denied status words are distinguished from transport/card-removal errors.
+- Failed SELECTs no longer update session state; disconnect clears selection state.
+- Failed rescans clear stale TUI snapshots and selected-file details.
+- Redaction traverses all report sections, nested models, fields, and sensitive files.
+- Markdown escapes card-controlled HTML; CSV neutralizes spreadsheet formulas.
+- Non-JSON formats are rejected for commands that only render Rich/JSON output.
+- Lenient TLV parsing handles truncated length fields; PC/SC creation errors are typed.
+- `SCA_PYSIM_PATH` is honored; mock doctor runs do not require host `pcscd`.
 
 ### Known limitations
 

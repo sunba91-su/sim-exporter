@@ -69,6 +69,19 @@ To complete live verification:
 No SCA code requires those steps to be automated, and SCA does not terminate other
 processes or force exclusive card access.
 
+## Card reset policy
+
+By default SCA connects with `SCARD_LEAVE_CARD`: it does not reset the card or disturb a
+shared PC/SC client's session/state. An active reset is available only by explicit
+opt-in:
+
+```bash
+sca --reset-card card atr
+```
+
+Use it only when a card/reader combination genuinely needs a reset; it can invalidate
+another client's selection/security state.
+
 ## Protocol mapping
 
 PySCard returns integer `1` for T=0 and `2` for T=1. SCA normalizes:

@@ -3,7 +3,21 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
+from pydantic import BaseModel
+
 from sim_analyzer.models import AnalysisReport, ApduLogEntry, FileEntry
+
+SENSITIVE_FILE_NAMES = {
+    "EF.ICCID",
+    "EF.IMSI",
+    "EF.MSISDN",
+    "EF.IMPI",
+    "EF.IMPU",
+    "EF.Ki",
+    "EF.Kc",
+    "EF.KcGPRS",
+    "EF.Keys",
+}
 
 SENSITIVE_KEYS = {
     "iccid",
@@ -57,11 +71,21 @@ class Redactor:
             return [self.redact(item) for item in value]
         if isinstance(value, tuple):
             return tuple(self.redact(item) for item in value)
+        if isinstance(value, BaseModel):
+            updates: dict[str, Any] = {}
+            for name in type(value).model_fields:
+                item = getattr(value, name)
+                if name.lower() in SENSITIVE_KEYS and isinstance(item, (str, int)):
+                    updates[name] = mask_identifier(str(item))
+                else:
+                    updates[name] = self.redact(item)
+            return value.model_copy(update=updates, deep=True)
         return value
 
     def redact_entry(self, entry: FileEntry) -> FileEntry:
         copy = entry.model_copy(deep=True)
-        if copy.name == "EF.ICCID":
+        sensitive_file = copy.name in SENSITIVE_FILE_NAMES
+        if sensitive_file:
             if copy.raw:
                 copy.raw = mask_identifier(copy.raw)
             if copy.decoded is not None:
@@ -70,6 +94,15 @@ class Redactor:
                 record.raw = mask_identifier(record.raw)
                 if record.decoded is not None:
                     record.decoded = mask_identifier(str(record.decoded))
+        for field in copy.fields:
+            if field.name.lower() in SENSITIVE_KEYS and field.value is not None:
+                field.value = mask_identifier(str(field.value))
+            else:
+                field.value = self.redact(field.value)
+        if not sensitive_file:
+            copy.decoded = self.redact(copy.decoded)
+            for record in copy.records:
+                record.decoded = self.redact(record.decoded)
         return copy
 
     def redact_apdu(self, entry: ApduLogEntry) -> ApduLogEntry:
@@ -85,10 +118,14 @@ class Redactor:
         copy = report.model_copy(deep=True)
         copy.redacted = True
         if copy.card.iccid:
-            copy.card.iccid = mask_identifier(copy.card.iccid)
-        if copy.card.imsi:
-            copy.card.imsi = mask_identifier(copy.card.imsi)
+            copy.card = self.redact(copy.card)
         copy.files = [self.redact_entry(entry) for entry in copy.files]
+        copy.network = self.redact(copy.network)
+        copy.applications = self.redact(copy.applications)
+        copy.services = self.redact(copy.services)
+        copy.security = self.redact(copy.security)
+        copy.warnings = self.redact(copy.warnings)
+        copy.errors = self.redact(copy.errors)
         copy.apdu_log = [self.redact_apdu(entry) for entry in copy.apdu_log]
         copy.metadata = self.redact(copy.metadata)
         return copy

@@ -60,6 +60,12 @@ class ReportsPane(Vertical):
                 f"{len(report.apdu_log)} APDUs. Redaction: {report.redacted}."
             )
 
+    def clear_content(self) -> None:
+        self.report = None
+        with contextlib.suppress(Exception):
+            self.query_one("#report-status", Static).update("No current snapshot.")
+            self.query_one("#report-help", Static).update("No current snapshot. Press F5 to scan.")
+
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if not event.button.id or not event.button.id.startswith("export-"):
             return

@@ -70,6 +70,8 @@ class CardSession:
         mode: str | None = None,
     ) -> ReaderInfo:
         with self.lock:
+            self._current_application = None
+            self._selected_fid = None
             attempts = self.config.retries + 1
             last_error: SCAError | None = None
             for attempt in range(attempts):
@@ -78,6 +80,7 @@ class CardSession:
                         self.config.reader if reader is None else reader,
                         protocol or self.config.protocol,
                         mode or self.config.share_mode,
+                        reset=self.config.reset_card,
                     )
                 except (CardUnpoweredError, CommunicationError) as exc:
                     last_error = exc
@@ -95,6 +98,8 @@ class CardSession:
         with self.lock:
             self.backend.disconnect()
             self.connected = False
+            self._current_application = None
+            self._selected_fid = None
 
     def transmit(self, apdu: CommandAPDU, *, collect: bool = True) -> ResponseAPDU:
         with self.lock:
@@ -132,10 +137,12 @@ class CardSession:
         started = time.perf_counter()
         try:
             response = self.backend.transmit(apdu)
-        except CardRemovedError:
-            self.connected = False
-            raise
-        except SCAError:
+        except SCAError as exc:
+            if isinstance(
+                exc,
+                (CardRemovedError, CardUnpoweredError, CommunicationError),
+            ):
+                self.connected = False
             raise
         elapsed = (time.perf_counter() - started) * 1000
         self.apdu_log.append(
@@ -163,7 +170,11 @@ class CardSession:
         self, fid: int | str, *, parse: bool = False
     ) -> ResponseAPDU | FcpInfo | None:
         response = self.transmit(CommandAPDU.select_file(fid))
-        self._selected_fid = f"{int(fid, 16) if isinstance(fid, str) else fid:04X}"
+        numeric_fid = int(fid, 16) if isinstance(fid, str) else fid
+        if response.is_success:
+            self._selected_fid = f"{numeric_fid:04X}"
+            if numeric_fid == 0x3F00:
+                self._current_application = None
         if not parse:
             return response
         if not response.data:
@@ -184,8 +195,11 @@ class CardSession:
         self, aid: str | bytes, *, parse: bool = False
     ) -> ResponseAPDU | FcpInfo | None:
         response = self.transmit(CommandAPDU.select_application(aid))
-        self._current_application = aid.hex().upper() if isinstance(aid, bytes) else aid.upper()
-        self._selected_fid = None
+        if response.is_success:
+            self._current_application = (
+                aid.hex().upper() if isinstance(aid, bytes) else aid.upper()
+            )
+            self._selected_fid = None
         if not parse:
             return response
         if not response.data:

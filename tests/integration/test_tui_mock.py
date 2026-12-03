@@ -9,6 +9,7 @@ from sim_analyzer.config import AppConfig
 from sim_analyzer.testing.mock_backend import MockCardBackend
 from sim_analyzer.tui.app import SCAApp
 from sim_analyzer.tui.screens import NAVIGATION, PANES
+from sim_analyzer.tui.screens.filesystem import FileInspectorPane
 
 
 def test_sixteen_navigation_entries_and_panes() -> None:
@@ -111,6 +112,33 @@ async def test_filesystem_filter_and_selection() -> None:
         ]
         assert any("EF.SPN" in label for label in labels)
         assert not any("EF.UST" in label for label in labels)
+
+
+@pytest.mark.asyncio
+async def test_failed_rescan_clears_stale_snapshot() -> None:
+    backend = MockCardBackend()
+    app = SCAApp(AppConfig(), backend=backend, auto_scan=True)
+    async with app.run_test(size=(140, 45)) as pilot:
+        for _ in range(100):
+            if app.report is not None:
+                break
+            await pilot.pause(0.05)
+        assert app.report is not None
+        app.set_selected_file(next(entry for entry in app.display_report.files if entry.readable))
+        assert app.selected_file is not None
+
+        backend.present = False
+        app.last_error = None
+        app.start_scan()
+        for _ in range(100):
+            if app.last_error is not None:
+                break
+            await pilot.pause(0.05)
+        assert app.last_error is not None
+        assert app.report is None
+        assert app.display_report is None
+        assert app.selected_file is None
+        assert app.query_one(FileInspectorPane).entry is None
 
 
 @pytest.mark.asyncio

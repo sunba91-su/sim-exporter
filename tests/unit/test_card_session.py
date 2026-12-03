@@ -8,7 +8,12 @@ from tests.mocks.mock_backend import ISIM_AID, USIM_AID, MockCardBackend
 from sim_analyzer.config import AppConfig
 from sim_analyzer.core.apdu import CommandAPDU, ResponseAPDU
 from sim_analyzer.core.card_session import CardSession
-from sim_analyzer.exceptions import CardRemovedError, CardUnpoweredError, PolicyViolationError
+from sim_analyzer.exceptions import (
+    CardRemovedError,
+    CardUnpoweredError,
+    CommunicationError,
+    PolicyViolationError,
+)
 from sim_analyzer.models import FileStructure
 
 
@@ -176,6 +181,45 @@ def test_connection_context_manager() -> None:
     session, _ = make_session()
     with session as active:
         assert active.connected
+    assert session.connected is False
+
+
+def test_failed_select_does_not_change_selection_state() -> None:
+    session, _ = make_session()
+    session.connect()
+    session.select_application(USIM_AID)
+    session.select_file(0x6F46)
+    assert session.selected_fid == "6F46"
+    session.select_file(0x6F99)
+    assert session.selected_fid == "6F46"
+    assert session.current_application == USIM_AID
+
+
+def test_selecting_mf_clears_application_state() -> None:
+    session, _ = make_session()
+    session.connect()
+    session.select_application(USIM_AID)
+    assert session.current_application == USIM_AID
+    session.select_file(0x3F00)
+    assert session.current_application is None
+    assert session.selected_fid == "3F00"
+
+
+def test_disconnect_clears_selection_and_application_state() -> None:
+    session, _ = make_session()
+    session.connect()
+    session.select_application(USIM_AID)
+    session.select_file(0x6F46)
+    session.disconnect()
+    assert session.current_application is None
+    assert session.selected_fid is None
+
+
+def test_communication_error_marks_session_disconnected() -> None:
+    session, _ = make_session(transmit_error=CommunicationError("transport failed"))
+    session.connect()
+    with pytest.raises(CommunicationError):
+        session.status()
     assert session.connected is False
 
 

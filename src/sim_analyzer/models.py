@@ -151,6 +151,7 @@ class FileEntry(Model):
     record_count: int | None = None
     status: FileStatus = FileStatus.MODEL_ONLY
     readable: bool | None = None
+    partial: bool = False
     reason: str | None = None
     fcp: FcpInfo | None = None
     raw: str | None = None

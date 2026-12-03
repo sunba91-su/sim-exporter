@@ -8,6 +8,7 @@ from sim_analyzer.filesystem.discovery import discover_applications, parse_ef_di
 from sim_analyzer.filesystem.models import FileDefinition
 from sim_analyzer.filesystem.registry import get_definition, registry_for
 from sim_analyzer.models import AppKind, FileStatus, FileStructure
+from sim_analyzer.testing.mock_backend import _fcp, _opl_record
 
 
 def test_registry_covers_required_public_files() -> None:
@@ -114,6 +115,34 @@ def test_browser_scans_and_reads_public_files() -> None:
     assert by_path["ISIM/EF.P-CSCF"].decoded == []
 
 
+def test_short_transparent_read_is_partial_not_readable() -> None:
+    backend = MockCardBackend()
+    backend.files["MF"][0x2FE2].fcp = _fcp(0x2FE2, size=20)
+    session = CardSession(backend)
+    session.connect()
+    browser = FilesystemBrowser(session)
+    entry = browser.inspect(get_definition("MF", "EF.ICCID"))  # type: ignore[arg-type]
+    assert entry.status == FileStatus.CONFIRMED
+    assert entry.partial is True
+    assert entry.readable is False
+    assert entry.warnings
+
+
+def test_missing_records_are_partial_not_readable() -> None:
+    backend = MockCardBackend()
+    backend.files["USIM"][0x6FC6].records = backend.files["USIM"][0x6FC6].records[:2]
+    session = CardSession(backend)
+    session.connect()
+    session.select_application(USIM_AID)
+    browser = FilesystemBrowser(session)
+    entry = browser.inspect(
+        get_definition("USIM", "EF.OPL"),  # type: ignore[arg-type]
+    )
+    assert entry.status == FileStatus.CONFIRMED
+    assert entry.partial is True
+    assert entry.readable is False
+
+
 def test_browser_reports_not_found_separately() -> None:
     session = make_session()
     missing = FileDefinition(
@@ -155,6 +184,20 @@ def test_tree_groups_paths() -> None:
     assert {node.name for node in roots} >= {"MF", "USIM", "ISIM"}
     usim = next(node for node in roots if node.name == "USIM")
     assert any(child.name == "EF.SPN" for child in usim.children)
+
+
+def test_blank_opl_record_keeps_physical_record_numbers() -> None:
+    backend = MockCardBackend()
+    backend.files["USIM"][0x6FC6].records[0] = b"\xFF" * 8
+    backend.files["USIM"][0x6FC6].records[1] = _opl_record("432", "11", 2)
+    session = CardSession(backend)
+    session.connect()
+    entries = FilesystemBrowser(session).scan()
+    opl_entry = next(entry for entry in entries if entry.path == "USIM/EF.OPL")
+    assert [entry.record for entry in opl_entry.decoded] == [2, 3]
+    assert opl_entry.records[0].decoded is None
+    assert opl_entry.records[1].decoded is not None
+    assert opl_entry.decoded[0].network_name == "smart SHATELmobile"
 
 
 def test_browser_does_not_bruteforce() -> None:

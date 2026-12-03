@@ -15,10 +15,25 @@ def _value(value: object) -> str:
     return str(value)
 
 
+def _safe(value: object) -> str:
+    text = _value(value)
+    if text.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + text
+    return text
+
+
+class _SafeWriter:
+    def __init__(self, buffer: io.StringIO) -> None:
+        self._writer = csv.writer(buffer, lineterminator="\n")
+
+    def writerow(self, row: list[object]) -> None:
+        self._writer.writerow([_safe(item) for item in row])
+
+
 def to_csv(report: AnalysisReport, *, redact: bool = True) -> str:
     data = sanitized(report, redact)
     buffer = io.StringIO()
-    writer = csv.writer(buffer, lineterminator="\n")
+    writer = _SafeWriter(buffer)
     writer.writerow(["section", "path", "field", "value"])
     writer.writerow(["report", "", "schema_version", data.schema_version])
     writer.writerow(["report", "", "generated_at", _value(data.generated_at)])
@@ -38,6 +53,7 @@ def to_csv(report: AnalysisReport, *, redact: bool = True) -> str:
         writer.writerow(["file", entry.path, "fid", entry.fid])
         writer.writerow(["file", entry.path, "status", entry.status.value])
         writer.writerow(["file", entry.path, "size", _value(entry.size)])
+        writer.writerow(["file", entry.path, "partial", entry.partial])
         writer.writerow(["file", entry.path, "decoded", _value(entry.decoded)])
     network = data.network
     writer.writerow(["network", "", "spn", _value(network.spn)])

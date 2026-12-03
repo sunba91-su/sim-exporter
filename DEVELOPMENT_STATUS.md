@@ -28,17 +28,17 @@ environment and fixtures.
 | 4. SIM analysis | Complete | EF.DIR discovery, bounded filesystem, Shatel decoders, services/network |
 | 5. User interfaces | Complete | Typer CLI, 16-pane Textual TUI, background workers |
 | 6. Reporting | Complete | JSON/CSV/Markdown/HTML, schema v1, report diff, redaction |
-| 7. Testing | Complete | 257 passed, 1 opt-in hardware test skipped, 86.77% measured coverage |
+| 7. Testing | Complete | 274 passed, 1 opt-in hardware test skipped, 86.90% measured coverage |
 | 8. Delivery | Complete | Wheel, editable install, Fedora installer, docs, sample reports |
 
 ## Quality gate (actual output)
 
 ```text
 $ .venv/bin/python -m pytest -q
-257 passed, 1 skipped in 2.96s
+274 passed, 1 skipped in 3.47s
 
 $ .venv/bin/python -m pytest --cov=sim_analyzer ...
-Required test coverage of 85.0% reached. Total coverage: 86.77%
+Required test coverage of 85.0% reached. Total coverage: 86.90%
 
 $ .venv/bin/python -m ruff check src tests
 All checks passed!
@@ -50,8 +50,24 @@ $ .venv/bin/python -m build --wheel
 Successfully built sim_card_analyzer-0.1.0-py3-none-any.whl
 ```
 
-Wheel contents verified: 74 entries, including all six data JSON files and the installable
-mock backend.
+Wheel contents are rebuilt for delivery and include data resources, `py.typed`, TUI
+styles, and the installable mock backend.
+
+## Independent review hardening
+
+A fresh-context review found and this delivery fixed:
+
+- unconditional card reset on connect → `SCARD_LEAVE_CARD` default, `--reset-card` opt-in
+- OPL record-number misattribution → physical record numbers preserved
+- transport failures mislabeled as `RESTRICTED` → typed propagation
+- silent partial reads → `partial`, warnings, `CONFIRMED` not `READABLE`
+- stale session selection state after failed SELECT/disconnect → cleared/guarded
+- stale TUI snapshot after failed rescan → all panes and selection cleared
+- shallow redaction → recursive model/file/field redaction
+- Markdown HTML injection and CSV formula injection → escaped/neutralized
+- misleading unsupported CLI formats → rejected per command
+- truncated TLV length, PC/SC creation errors, `SCA_PYSIM_PATH`, mock doctor, model-only
+  entries, and hardware-test FCP assertion → corrected
 
 ## Live hardware verification
 
@@ -101,7 +117,7 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 | Local reports | Yes (sanitized samples included) |
 | Sensitive IDs redacted | Yes by default |
 | Production read-only | Enforced at APDU policy boundary |
-| Tests pass | Yes, 257 passed |
+| Tests pass | Yes, 274 passed |
 | Documentation complete | Yes, `docs/` + README + status |
 
 ## Deliverables

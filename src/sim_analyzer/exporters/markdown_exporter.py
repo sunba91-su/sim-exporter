@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import html
+
 from sim_analyzer.exporters.base import sanitized
 from sim_analyzer.models import AnalysisReport
 
 
 def _cell(value: object) -> str:
-    text = "" if value is None else str(value)
+    text = html.escape("" if value is None else str(value), quote=False)
     return text.replace("\\", "\\\\").replace("|", "\\|").replace("\n", "<br>")
 
 
@@ -61,12 +63,14 @@ def to_markdown(report: AnalysisReport, *, redact: bool = True) -> str:
         "",
         "## Verified File Inventory",
         "",
-        "| Path | FID | Status | Size | Records | Decoded |",
-        "|---|---|---|---|---|---|",
+        "| Path | FID | Status | Size | Records | Partial | Decoded |",
+        "|---|---|---|---|---|---|---|",
     ]
     for entry in data.files:
         lines.append(
-            f"| {_cell(entry.path)} | `{_cell(entry.fid)}` | {entry.status.value} | {_cell(entry.size)} | {_cell(entry.record_count)} | {_cell(entry.decoded)} |"
+            f"| {_cell(entry.path)} | `{_cell(entry.fid)}` | {entry.status.value} | "
+            f"{_cell(entry.size)} | {_cell(entry.record_count)} | "
+            f"{'yes' if entry.partial else 'no'} | {_cell(entry.decoded)} |"
         )
     network = data.network
     lines += [

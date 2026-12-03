@@ -61,11 +61,16 @@ def run_doctor(backend: CardBackend | None = None, config: AppConfig | None = No
         )
     )
     pcscd = shutil.which("pcscd")
+    using_mock = backend.__class__.__name__ == "MockCardBackend"
     checks.append(
         DoctorCheck(
             name="pcsc",
-            status="ok" if pcscd else "error",
-            detail=pcscd or "pcscd not found",
+            status="ok" if pcscd or using_mock else "error",
+            detail=(
+                "mock backend (PC/SC not required)"
+                if using_mock
+                else (pcscd or "pcscd not found")
+            ),
         )
     )
     readers = []
