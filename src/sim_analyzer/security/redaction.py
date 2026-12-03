@@ -22,7 +22,7 @@ SENSITIVE_KEYS = {
     "opc",
     "op",
 }
-REDACTED_RESPONSE = "<redacted by default; use --no-redact for local analysis>"
+REDACTED_RESPONSE = "<redacted by default: ********************************>"
 
 
 def mask_identifier(value: str) -> str:
