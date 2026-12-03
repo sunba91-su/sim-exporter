@@ -26,9 +26,9 @@ redacted by default.
 At the time of this delivery another user-run PC/SC client (`pySim-shell.py -p 0`) held
 the card, so a live SCA `connect()` returned
 `SCARD_E_SHARING_VIOLATION (0x8010000B)`. Reader discovery, card presence, ATR
-discovery, and the typed diagnostic are verified live. Close the other PC/SC client
-and rerun `sca doctor` to perform the live card conversation. This is documented in
-[`docs/hardware.md`](docs/hardware.md).
+discovery, and the typed diagnostic are verified live. Close the other PC/SC client,
+rerun `sca doctor`, then `sca card atr` / `sca card info` for the live card conversation.
+This is documented in [`docs/hardware.md`](docs/hardware.md).
 
 ## Install
 
