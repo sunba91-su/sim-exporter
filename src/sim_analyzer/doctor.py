@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import platform
 import shutil
 from importlib.metadata import PackageNotFoundError, version
@@ -110,10 +111,8 @@ def run_doctor(backend: CardBackend | None = None, config: AppConfig | None = No
 
     healthy = not any(check.status == "error" for check in checks)
     os_release: dict[str, str] = {}
-    try:
+    with contextlib.suppress(OSError):
         os_release = platform.freedesktop_os_release()
-    except OSError:
-        pass
     return DoctorReport(
         healthy=healthy,
         checks=checks,

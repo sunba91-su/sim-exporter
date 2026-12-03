@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import pytest
+from tests.mocks.mock_backend import ISD_AID, ISIM_AID, USIM_AID, MockCardBackend
 
 from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.filesystem.browser import FilesystemBrowser, build_tree
@@ -8,7 +8,6 @@ from sim_analyzer.filesystem.discovery import discover_applications, parse_ef_di
 from sim_analyzer.filesystem.models import FileDefinition
 from sim_analyzer.filesystem.registry import get_definition, registry_for
 from sim_analyzer.models import AppKind, FileStatus, FileStructure
-from tests.mocks.mock_backend import ISIM_AID, ISD_AID, USIM_AID, MockCardBackend
 
 
 def test_registry_covers_required_public_files() -> None:

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+
 from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.core.fcp import parse_fcp
 from sim_analyzer.core.tlv import find_tlv, parse_tlv
@@ -135,8 +137,6 @@ def discover_applications(session: CardSession) -> list[ApplicationInfo]:
             if app is not None:
                 applications.append(app)
 
-    try:
+    with contextlib.suppress(SCAError):
         session.select_file(0x3F00)
-    except SCAError:
-        pass
     return applications

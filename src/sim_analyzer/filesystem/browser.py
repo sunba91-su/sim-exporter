@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any
+import contextlib
+from typing import Any, cast
 
 from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.core.fcp import parse_fcp
@@ -15,7 +16,7 @@ from sim_analyzer.decoders.network import (
     decode_spn,
 )
 from sim_analyzer.decoders.plmn import decode_plmn, decode_xplmn_act, lookup_network
-from sim_analyzer.decoders.services import decode_service_table
+from sim_analyzer.decoders.services import TableName, decode_service_table
 from sim_analyzer.exceptions import MalformedDataError, SCAError
 from sim_analyzer.filesystem.discovery import app_key, discover_applications
 from sim_analyzer.filesystem.models import FileDefinition, TreeNode
@@ -91,10 +92,8 @@ class FilesystemBrowser:
                     entries.append(entry)
         finally:
             if self.session.connected:
-                try:
+                with contextlib.suppress(SCAError):
                     self.session.select_file(0x3F00)
-                except SCAError:
-                    pass
         return entries
 
     def inspect(
@@ -295,7 +294,7 @@ class FilesystemBrowser:
             if decoder == "domain":
                 return decode_imsi_domain(raw), warnings
             if decoder in {"ust", "est", "ist"}:
-                return decode_service_table(raw, decoder.upper()), warnings
+                return decode_service_table(raw, cast(TableName, decoder.upper())), warnings
             if decoder == "spdi":
                 return decode_spdi(raw), warnings
             if decoder == "pnn":
@@ -329,14 +328,14 @@ class FilesystemBrowser:
                 for record in records:
                     if all(byte == 0xFF for byte in bytes.fromhex(record.raw)):
                         continue
-                    item = decode_plmn(record.raw)
-                    record.decoded = item.plmn
+                    plmn_info = decode_plmn(record.raw)
+                    record.decoded = plmn_info.plmn
                     entries.append(
                         PlmnEntry(
-                            mcc=item.mcc,
-                            mnc=item.mnc,
-                            plmn=item.plmn,
-                            raw=item.raw,
+                            mcc=plmn_info.mcc,
+                            mnc=plmn_info.mnc,
+                            plmn=plmn_info.plmn,
+                            raw=plmn_info.raw,
                             equivalent_home=True,
                         )
                     )
@@ -357,7 +356,7 @@ class FilesystemBrowser:
                     "t_op_s": raw[1] if len(raw) > 1 else None,
                 }, warnings
             if decoder in {"pcscf", "imsconfig"}:
-                items = []
+                items: Any = []
                 for record in records:
                     try:
                         items.append([tlv.to_dict() for tlv in parse_tlv(bytes.fromhex(record.raw))])

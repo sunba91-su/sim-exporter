@@ -11,7 +11,6 @@ from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.decoders.plmn import lookup_network
 from sim_analyzer.filesystem.browser import FilesystemBrowser
 from sim_analyzer.filesystem.discovery import discover_applications
-from sim_analyzer.security.metadata import build_security_metadata
 from sim_analyzer.models import (
     AnalysisReport,
     AtrInfo,
@@ -25,6 +24,7 @@ from sim_analyzer.models import (
     ServiceTable,
     WarningEntry,
 )
+from sim_analyzer.security.metadata import build_security_metadata
 
 ProgressCallback = Callable[[str, str], None]
 LATITUDE_LIMITS = [
@@ -175,13 +175,13 @@ class CardAnalyzer:
                 network.ehplmn[0].mcc, network.ehplmn[0].mnc
             )
         if network.opl and network.pnn:
-            for item in network.opl:
-                if item.pnn_record:
+            for opl_item in network.opl:
+                if opl_item.pnn_record:
                     match = next(
-                        (name for name in network.pnn if name.record == item.pnn_record), None
+                        (name for name in network.pnn if name.record == opl_item.pnn_record), None
                     )
-                    if match is not None and item.network_name is None:
-                        item.network_name = match.text
+                    if match is not None and opl_item.network_name is None:
+                        opl_item.network_name = match.text
         return network
 
 

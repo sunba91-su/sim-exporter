@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from importlib.resources import files
 from pathlib import Path
+from typing import cast
 
 from sim_analyzer.exceptions import ExportError
 from sim_analyzer.models import AnalysisReport
@@ -13,7 +14,7 @@ SUPPORTED_FORMATS = ("json", "csv", "markdown", "html")
 
 def report_schema() -> dict[str, object]:
     path = files("sim_analyzer.data").joinpath("report.schema.json")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return cast(dict[str, object], json.loads(path.read_text(encoding="utf-8")))
 
 
 def validate_payload(payload: dict[str, object]) -> list[str]:

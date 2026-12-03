@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+
 from rich.console import Group
 from rich.panel import Panel
 from rich.table import Table
@@ -52,13 +54,11 @@ class ReportsPane(Vertical):
 
     def update_report(self, report: AnalysisReport, **kwargs: object) -> None:
         self.report = report
-        try:
+        with contextlib.suppress(Exception):
             self.query_one("#report-help", Static).update(
                 f"Snapshot ready: {len(report.files)} files, {len(report.applications)} applications, "
                 f"{len(report.apdu_log)} APDUs. Redaction: {report.redacted}."
             )
-        except Exception:
-            pass
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if not event.button.id or not event.button.id.startswith("export-"):

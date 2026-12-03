@@ -6,9 +6,9 @@ import pytest
 from textual.widgets import ContentSwitcher, Input
 
 from sim_analyzer.config import AppConfig
+from sim_analyzer.testing.mock_backend import MockCardBackend
 from sim_analyzer.tui.app import SCAApp
 from sim_analyzer.tui.screens import NAVIGATION, PANES
-from sim_analyzer.testing.mock_backend import MockCardBackend
 
 
 def test_sixteen_navigation_entries_and_panes() -> None:

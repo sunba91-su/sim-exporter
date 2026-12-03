@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from sim_analyzer.core.card_session import CardSession
 from tests.mocks.mock_backend import ISIM_AID, USIM_AID, MockCardBackend
+
+from sim_analyzer.core.card_session import CardSession
 
 
 def test_mock_t0_round_trip_reads_usim_public_files() -> None:

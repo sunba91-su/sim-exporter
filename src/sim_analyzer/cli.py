@@ -26,7 +26,7 @@ from sim_analyzer.doctor import run_doctor
 from sim_analyzer.exceptions import ConfigError, SCAError
 from sim_analyzer.exporters.base import export_report
 from sim_analyzer.exporters.compare import compare_reports
-from sim_analyzer.filesystem.browser import FilesystemBrowser, build_tree
+from sim_analyzer.filesystem.browser import build_tree
 from sim_analyzer.filesystem.discovery import discover_applications
 from sim_analyzer.models import AnalysisReport, ReaderInfo
 from sim_analyzer.security.redaction import Redactor
@@ -178,6 +178,8 @@ def main(
 ) -> None:
     if fmt is not None and fmt.lower() not in VALID_FORMATS:
         _handle_error(ConfigError(f"Unsupported format {fmt!r}"), "rich")
+    if not offline:
+        _handle_error(ConfigError("SCA is offline-only; --no-offline is not supported"), "rich")
     try:
         config = AppConfig(
             reader=reader,
@@ -186,7 +188,7 @@ def main(
             verbose=verbose,
             debug=debug,
             redact=redact,
-            offline=offline,
+            offline=True,
             output_format=(fmt or "rich").lower(),  # type: ignore[arg-type]
         )
     except (ValidationError, ValueError) as exc:
@@ -533,12 +535,14 @@ def report_compare(
             console.print("Added files: " + ", ".join(diff.added_files))
         if diff.removed_files:
             console.print("Removed files: " + ", ".join(diff.removed_files))
-        for change in diff.changed_files:
-            console.print(f"Changed: {change.path} ({', '.join(change.changed_fields)})")
-        for change in diff.network_changes:
-            console.print(f"Network: {change}")
-        for change in diff.service_changes:
-            console.print(f"Service: {change}")
+        for file_change in diff.changed_files:
+            console.print(
+                f"Changed: {file_change.path} ({', '.join(file_change.changed_fields)})"
+            )
+        for network_change in diff.network_changes:
+            console.print(f"Network: {network_change}")
+        for service_change in diff.service_changes:
+            console.print(f"Service: {service_change}")
 
 
 @app.command("version")

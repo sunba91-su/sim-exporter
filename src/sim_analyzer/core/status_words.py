@@ -82,10 +82,12 @@ def ensure_response_tuple(value: object) -> tuple[bytes, int, int]:
     if not isinstance(value, tuple) or len(value) != 3:
         raise MalformedDataError("Smart card response is not a (data, sw1, sw2) tuple")
     data, sw1, sw2 = value
-    if not isinstance(data, (bytes, bytearray)):
-        raise MalformedDataError("Smart card response data is not bytes")
+    if isinstance(data, (bytes, bytearray)) or (isinstance(data, list) and all(isinstance(item, int) and 0 <= item <= 0xFF for item in data)):
+        response_data = bytes(data)
+    else:
+        raise MalformedDataError("Smart card response data is not a byte sequence")
     if not isinstance(sw1, int) or not isinstance(sw2, int):
         raise MalformedDataError("Smart card status bytes are not integers")
     if not 0 <= sw1 <= 0xFF or not 0 <= sw2 <= 0xFF:
         raise MalformedDataError("Smart card status byte out of range")
-    return bytes(data), sw1, sw2
+    return response_data, sw1, sw2

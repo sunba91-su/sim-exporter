@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
-from sim_analyzer import REPORT_SCHEMA_VERSION, __version__
+from sim_analyzer import __version__
 
 
 class ConnectionState(StrEnum):
@@ -263,7 +263,7 @@ class WarningEntry(Model):
 
 
 class AnalysisReport(Model):
-    schema_version: Literal["sca.report/v1"] = REPORT_SCHEMA_VERSION
+    schema_version: Literal["sca.report/v1"] = "sca.report/v1"
     generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     app_version: str = __version__
     read_only: Literal[True] = True

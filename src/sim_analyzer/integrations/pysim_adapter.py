@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import importlib
 import sys
 from types import ModuleType
@@ -31,10 +32,8 @@ class PySimAdapter:
             self._module = None
         finally:
             if inserted:
-                try:
+                with contextlib.suppress(ValueError):
                     sys.path.remove(self.path)  # type: ignore[arg-type]
-                except ValueError:
-                    pass
 
     @property
     def available(self) -> bool:

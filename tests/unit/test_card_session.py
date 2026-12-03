@@ -1,16 +1,15 @@
 from __future__ import annotations
 
 import threading
-import time
 
 import pytest
+from tests.mocks.mock_backend import ISIM_AID, USIM_AID, MockCardBackend
 
 from sim_analyzer.config import AppConfig
 from sim_analyzer.core.apdu import CommandAPDU, ResponseAPDU
 from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.exceptions import CardRemovedError, PolicyViolationError
 from sim_analyzer.models import FileStructure
-from tests.mocks.mock_backend import ISIM_AID, USIM_AID, MockCardBackend
 
 
 def make_session(**kwargs: object) -> tuple[CardSession, MockCardBackend]:

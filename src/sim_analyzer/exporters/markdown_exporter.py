@@ -66,14 +66,7 @@ def to_markdown(report: AnalysisReport, *, redact: bool = True) -> str:
     ]
     for entry in data.files:
         lines.append(
-            "| {path} | `{fid}` | {status} | {size} | {records} | {decoded} |".format(
-                path=_cell(entry.path),
-                fid=_cell(entry.fid),
-                status=entry.status.value,
-                size=_cell(entry.size),
-                records=_cell(entry.record_count),
-                decoded=_cell(entry.decoded),
-            )
+            f"| {_cell(entry.path)} | `{_cell(entry.fid)}` | {entry.status.value} | {_cell(entry.size)} | {_cell(entry.record_count)} | {_cell(entry.decoded)} |"
         )
     network = data.network
     lines += [
@@ -115,10 +108,10 @@ def to_markdown(report: AnalysisReport, *, redact: bool = True) -> str:
         "| # | Command | Status | Time (ms) | Response |",
         "|---|---|---|---|---|",
     ]
-    for entry in data.apdu_log[:100]:
+    for apdu in data.apdu_log[:100]:
         lines.append(
-            f"| {entry.sequence} | `{entry.command}` | `{entry.status_word}` | "
-            f"{entry.elapsed_ms:.3f} | {_cell(entry.response)} |"
+            f"| {apdu.sequence} | `{apdu.command}` | `{apdu.status_word}` | "
+            f"{apdu.elapsed_ms:.3f} | {_cell(apdu.response)} |"
         )
     lines += ["", "## Warnings and Errors", ""]
     for warning in data.warnings:

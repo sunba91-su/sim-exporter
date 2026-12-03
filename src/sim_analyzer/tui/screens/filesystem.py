@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+
 from rich.console import Group
 from rich.panel import Panel
 from rich.table import Table
@@ -39,10 +41,8 @@ class FilesystemPane(Vertical):
         except Exception:
             return
         filter_value = ""
-        try:
+        with contextlib.suppress(Exception):
             filter_value = self.query_one("#file-filter", Input).value.strip().lower()
-        except Exception:
-            pass
         tree.clear()
         tree.root.expand()
         grouped: dict[str, list[FileEntry]] = {}

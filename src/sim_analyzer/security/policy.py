@@ -23,4 +23,4 @@ def is_sensitive_file(name: str) -> bool:
     return name in SENSITIVE_FILE_NAMES
 
 
-__all__ = ["APDUPolicy", "SENSITIVE_FILE_NAMES", "is_sensitive_file"]
+__all__ = ["SENSITIVE_FILE_NAMES", "APDUPolicy", "is_sensitive_file"]

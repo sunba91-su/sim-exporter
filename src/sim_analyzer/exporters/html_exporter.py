@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+from collections.abc import Sequence
 
 from sim_analyzer.exporters.base import sanitized
 from sim_analyzer.models import AnalysisReport
@@ -10,7 +11,7 @@ def _e(value: object) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
 
-def _table(headers: list[str], rows: list[list[object]]) -> str:
+def _table(headers: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
     head = "".join(f"<th>{_e(item)}</th>" for item in headers)
     body = "".join(
         "<tr>" + "".join(f"<td>{_e(item)}</td>" for item in row) + "</tr>" for row in rows
@@ -20,7 +21,7 @@ def _table(headers: list[str], rows: list[list[object]]) -> str:
 
 def to_html(report: AnalysisReport, *, redact: bool = True) -> str:
     data = sanitized(report, redact)
-    card_rows = [
+    card_rows: list[list[object]] = [
         ["ICCID", data.card.iccid],
         ["Lifecycle", data.card.lifecycle],
         ["UICC characteristics", data.card.uicc_characteristics],
@@ -28,12 +29,14 @@ def to_html(report: AnalysisReport, *, redact: bool = True) -> str:
         ["Reader", data.reader.name if data.reader else None],
         ["Protocol", data.reader.protocol if data.reader else None],
     ]
-    app_rows = [[app.name, app.aid, app.kind.value, app.source] for app in data.applications]
-    file_rows = [
+    app_rows: list[list[object]] = [
+        [app.name, app.aid, app.kind.value, app.source] for app in data.applications
+    ]
+    file_rows: list[list[object]] = [
         [entry.path, entry.fid, entry.status.value, entry.size, entry.record_count, entry.decoded]
         for entry in data.files
     ]
-    network_rows = [
+    network_rows: list[list[object]] = [
         ["Service provider name", data.network.spn],
         ["Home operator hint", data.network.home_operator],
         ["Current registration", data.network.registered_network_claim],
@@ -47,15 +50,15 @@ def to_html(report: AnalysisReport, *, redact: bool = True) -> str:
                 f"{opl.plmn} LAC {opl.lac_min}-{opl.lac_max} → {opl.network_name}",
             ]
         )
-    service_rows = [
+    service_rows: list[list[object]] = [
         [name, table.raw, table.available_count, table.enabled_count]
         for name, table in data.services.items()
     ]
-    security_rows = [
+    security_rows: list[list[object]] = [
         [item.file, item.lifecycle, item.compact_security, "; ".join(item.notes)]
         for item in data.security
     ]
-    apdu_rows = [
+    apdu_rows: list[list[object]] = [
         [entry.sequence, entry.command, entry.status_word, f"{entry.elapsed_ms:.3f}", entry.response]
         for entry in data.apdu_log[:100]
     ]

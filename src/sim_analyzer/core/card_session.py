@@ -3,7 +3,7 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import replace
-from typing import Self
+from typing import Literal, Self, overload
 
 from sim_analyzer.config import AppConfig
 from sim_analyzer.core.apdu import CommandAPDU, ResponseAPDU
@@ -134,7 +134,17 @@ class CardSession:
         )
         return response
 
-    def select_file(self, fid: int | str, *, parse: bool = False) -> ResponseAPDU | FcpInfo | None:
+    @overload
+    def select_file(
+        self, fid: int | str, *, parse: Literal[False] = False
+    ) -> ResponseAPDU: ...
+
+    @overload
+    def select_file(self, fid: int | str, *, parse: Literal[True]) -> FcpInfo | None: ...
+
+    def select_file(
+        self, fid: int | str, *, parse: bool = False
+    ) -> ResponseAPDU | FcpInfo | None:
         response = self.transmit(CommandAPDU.select_file(fid))
         self._selected_fid = f"{int(fid, 16) if isinstance(fid, str) else fid:04X}"
         if not parse:
@@ -142,6 +152,16 @@ class CardSession:
         if not response.data:
             return None
         return parse_fcp(response.data)
+
+    @overload
+    def select_application(
+        self, aid: str | bytes, *, parse: Literal[False] = False
+    ) -> ResponseAPDU: ...
+
+    @overload
+    def select_application(
+        self, aid: str | bytes, *, parse: Literal[True]
+    ) -> FcpInfo | None: ...
 
     def select_application(
         self, aid: str | bytes, *, parse: bool = False

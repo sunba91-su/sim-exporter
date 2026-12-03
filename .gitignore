@@ -18,6 +18,8 @@ reports/*.csv
 reports/*.md
 reports/*.html
 !reports/.gitkeep
+!reports/sample-report.md
+!reports/sample-report.json
 *.log
 
 # Superpowers scratch

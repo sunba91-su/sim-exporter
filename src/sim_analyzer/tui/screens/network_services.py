@@ -28,8 +28,8 @@ class NetworkPane(ReportPane):
         pnn = Table(title="PNN Records", expand=True)
         pnn.add_column("Record", justify="right")
         pnn.add_column("Network name")
-        for item in network.pnn:
-            pnn.add_row(str(item.record), item.text or "-")
+        for name_item in network.pnn:
+            pnn.add_row(str(name_item.record), name_item.text or "-")
         opl = Table(title="OPL Mappings", expand=True)
         opl.add_column("Rec", justify="right")
         opl.add_column("PLMN")
@@ -37,14 +37,14 @@ class NetworkPane(ReportPane):
         opl.add_column("LAC max")
         opl.add_column("PNN")
         opl.add_column("Name")
-        for item in network.opl:
+        for opl_item in network.opl:
             opl.add_row(
-                str(item.record),
-                item.plmn,
-                item.lac_min,
-                item.lac_max,
-                str(item.pnn_record or "-"),
-                item.network_name or "-",
+                str(opl_item.record),
+                opl_item.plmn,
+                opl_item.lac_min,
+                opl_item.lac_max,
+                str(opl_item.pnn_record or "-"),
+                opl_item.network_name or "-",
             )
         lists = Table(title="PLMN Lists", expand=True)
         lists.add_column("List")

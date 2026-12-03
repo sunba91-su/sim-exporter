@@ -47,8 +47,8 @@ def to_csv(report: AnalysisReport, *, redact: bool = True) -> str:
         writer.writerow(
             ["network", "", f"opl[{opl.record}]", f"{opl.plmn} {opl.lac_min}-{opl.lac_max} {opl.network_name}"]
         )
-    for entry in network.spdi:
-        writer.writerow(["network", "", "spdi", entry.plmn])
+    for spdi_entry in network.spdi:
+        writer.writerow(["network", "", "spdi", spdi_entry.plmn])
     for table_name, table in data.services.items():
         writer.writerow(["service", table_name, "raw", table.raw])
         for service in table.entries:

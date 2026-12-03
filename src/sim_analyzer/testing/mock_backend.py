@@ -55,9 +55,7 @@ def _fcp(
     if size is not None:
         children += b"\x80\x02" + size.to_bytes(2, "big")
     descriptor = {"transparent": 0x41, "linear_fixed": 0x42, "cyclic": 0x46, "df": 0x78}[structure]
-    if structure == "df":
-        fd = bytes([descriptor, 0x21])
-    elif structure == "transparent":
+    if structure == "df" or structure == "transparent":
         fd = bytes([descriptor, 0x21])
     else:
         fd = bytes([descriptor, 0x21]) + record_length.to_bytes(2, "big") + bytes([record_count])
@@ -358,7 +356,7 @@ class MockCardBackend:
                 return ResponseAPDU(b"", 0x6A, 0x82)
             df_fid = 0xFF00 if self._current_app == "USIM" else 0xFF01
             self._selected = self.files.get(self._current_app, {}).get(df_fid)
-            fcp = self._selected.fcp if self._selected else b""
+            fcp: bytes = self._selected.fcp if self._selected and self._selected.fcp else b""
             self._pending = fcp
             return ResponseAPDU(b"", 0x61, len(fcp))
         fid = int.from_bytes(apdu.data, "big")

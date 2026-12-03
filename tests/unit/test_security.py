@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+from tests.mocks.mock_backend import MockCardBackend
+
 from sim_analyzer.applications.analyzer import CardAnalyzer
 from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.integrations.pysim_adapter import PySimAdapter
 from sim_analyzer.models import FcpInfo, FileStructure
 from sim_analyzer.security.metadata import build_security_metadata, metadata_from_fcp
 from sim_analyzer.security.redaction import Redactor, mask_identifier, stable_fingerprint
-from tests.mocks.mock_backend import MockCardBackend
 
 
 def test_mask_identifier_preserves_shape() -> None:

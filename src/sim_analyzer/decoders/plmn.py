@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib.resources import files
+from typing import cast
 
 from sim_analyzer.exceptions import MalformedDataError
 from sim_analyzer.models import PlmnEntry
@@ -33,22 +34,18 @@ def decode_plmn(data: bytes | bytearray | str) -> PlmnInfo:
         raise MalformedDataError("PLMN requires exactly three bytes")
     raw = raw[:3]
     try:
-        mcc = f"{raw[0] & 0x0F}{raw[0] >> 4}{raw[1] & 0x0F}"
-        first = raw[2] & 0x0F
-        second = raw[2] >> 4
-        third = raw[1] >> 4
+        mcc = _decimal(raw[0] & 0x0F) + _decimal(raw[0] >> 4) + _decimal(raw[1] & 0x0F)
+        first = _decimal(raw[2] & 0x0F)
+        second = _decimal(raw[2] >> 4)
+        third_nibble = raw[1] >> 4
     except IndexError as exc:  # pragma: no cover - guarded by length check
         raise MalformedDataError("PLMN is truncated") from exc
-    if "F" in mcc or any(ch not in "0123456789" for ch in mcc):
-        raise MalformedDataError(f"Invalid MCC encoding in {raw.hex().upper()}")
     mnc_digits = 3
-    if third == 0x0F:
+    if third_nibble == 0x0F:
         mnc_digits = 2
         mnc = f"{first}{second}"
     else:
-        mnc = f"{first}{second}{third}"
-    if any(ch not in "0123456789" for ch in mnc):
-        raise MalformedDataError(f"Invalid MNC encoding in {raw.hex().upper()}")
+        mnc = f"{first}{second}{_decimal(third_nibble)}"
     return PlmnInfo(
         mcc=mcc,
         mnc=mnc,
@@ -56,6 +53,12 @@ def decode_plmn(data: bytes | bytearray | str) -> PlmnInfo:
         mnc_digits=mnc_digits,
         raw=raw.hex().upper(),
     )
+
+
+def _decimal(nibble: int) -> str:
+    if not 0 <= nibble <= 9:
+        raise MalformedDataError(f"Invalid BCD PLMN nibble 0x{nibble:X}")
+    return str(nibble)
 
 
 def encode_plmn(mcc: str, mnc: str) -> bytes:
@@ -118,7 +121,7 @@ def decode_xplmn_act(data: bytes | bytearray | str) -> PlmnEntry:
 @lru_cache(maxsize=1)
 def _network_db() -> dict[str, dict[str, object]]:
     path = files("sim_analyzer.data").joinpath("mcc_mnc.json")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return cast(dict[str, dict[str, object]], json.loads(path.read_text(encoding="utf-8")))
 
 
 def lookup_network(mcc: str, mnc: str) -> str | None:

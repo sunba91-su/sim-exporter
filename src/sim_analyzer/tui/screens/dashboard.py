@@ -7,7 +7,7 @@ from rich.text import Text
 
 from sim_analyzer.models import AnalysisReport
 from sim_analyzer.tui.screens.common import ReportPane
-from sim_analyzer.tui.widgets.tables import status_text, summary_table
+from sim_analyzer.tui.widgets.tables import summary_table
 
 
 class DashboardPane(ReportPane):

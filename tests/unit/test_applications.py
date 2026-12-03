@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from tests.mocks.mock_backend import ISIM_AID, USIM_AID, MockCardBackend
 
 from sim_analyzer.applications.analyzer import CardAnalyzer
 from sim_analyzer.applications.isim import ISIMAnalyzer
@@ -9,7 +10,6 @@ from sim_analyzer.config import AppConfig
 from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.exceptions import NoReaderError
 from sim_analyzer.models import FileStatus
-from tests.mocks.mock_backend import ISIM_AID, USIM_AID, MockCardBackend
 
 
 def make_analyzer(**kwargs: object) -> tuple[CardAnalyzer, CardSession]:
@@ -20,7 +20,7 @@ def make_analyzer(**kwargs: object) -> tuple[CardAnalyzer, CardSession]:
 
 
 def test_complete_analysis_snapshot() -> None:
-    analyzer, session = make_analyzer()
+    analyzer, _session_instance = make_analyzer()
     report = analyzer.analyze()
     assert report.atr is not None
     assert report.atr.protocol == "T=0"

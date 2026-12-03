@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from tests.mocks.mock_backend import MockCardBackend
+
 from sim_analyzer.applications.analyzer import CardAnalyzer
 from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.exporters.base import export_report, report_schema, validate_payload
@@ -13,7 +15,6 @@ from sim_analyzer.exporters.json_exporter import to_json
 from sim_analyzer.exporters.markdown_exporter import to_markdown
 from sim_analyzer.models import FileStatus
 from sim_analyzer.security.redaction import Redactor
-from tests.mocks.mock_backend import MockCardBackend
 
 
 def fixture_report():  # type: ignore[no-untyped-def]

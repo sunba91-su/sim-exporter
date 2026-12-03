@@ -52,6 +52,8 @@ PANES = [
 ]
 
 __all__ = [
+    "NAVIGATION",
+    "PANES",
     "AboutPane",
     "ApduPane",
     "ApplicationsPane",
@@ -61,9 +63,7 @@ __all__ = [
     "DiagnosticsPane",
     "FileInspectorPane",
     "FilesystemPane",
-    "NAVIGATION",
     "NetworkPane",
-    "PANES",
     "ReaderPane",
     "ReportPane",
     "ReportsPane",

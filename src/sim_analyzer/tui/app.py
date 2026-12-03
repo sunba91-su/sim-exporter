@@ -1,11 +1,11 @@
 from __future__ import annotations
 
+import contextlib
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
-from rich.console import Group
 from rich.panel import Panel
 from rich.text import Text
 from textual.app import App, ComposeResult
@@ -18,11 +18,15 @@ from sim_analyzer.config import AppConfig
 from sim_analyzer.core.backend import PcscBackend
 from sim_analyzer.core.card_session import CardSession
 from sim_analyzer.doctor import DoctorReport, run_doctor
-from sim_analyzer.exceptions import SCAError
 from sim_analyzer.exporters.base import export_report
 from sim_analyzer.models import AnalysisReport, FileEntry
 from sim_analyzer.security.redaction import Redactor
-from sim_analyzer.tui.screens import NAVIGATION, PANES, DashboardPane, FileInspectorPane, ReportsPane
+from sim_analyzer.tui.screens import (
+    NAVIGATION,
+    PANES,
+    DashboardPane,
+    FileInspectorPane,
+)
 
 
 class SCAApp(App[None]):
@@ -31,7 +35,7 @@ class SCAApp(App[None]):
     CSS_PATH = "styles.tcss"
     TITLE = "SIM Card Analyzer"
     SUB_TITLE = "Read-only UICC inspection"
-    BINDINGS = [
+    BINDINGS: ClassVar[list[Binding]] = [
         Binding("f1", "show_help", "Help"),
         Binding("f2", "dashboard", "Dashboard"),
         Binding("f3", "filesystem", "Filesystem"),
@@ -204,10 +208,8 @@ class SCAApp(App[None]):
 
     def _export_done(self, path: str, fmt: str) -> None:
         self.notify(f"{fmt.upper()} report written to {path}", timeout=6)
-        try:
+        with contextlib.suppress(Exception):
             self.query_one("#report-status", Static).update(f"Wrote {path}")
-        except Exception:
-            pass
 
     def _export_failed(self, message: str) -> None:
         self.notify(f"Export failed: {message}", severity="error", timeout=8)

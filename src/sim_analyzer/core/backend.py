@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import contextlib
 import re
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 from sim_analyzer.core.apdu import CommandAPDU, ResponseAPDU
 from sim_analyzer.core.status_words import ensure_response_tuple
@@ -52,7 +53,7 @@ def translate_scard_error(code: int | None, message: str) -> SCAError:
         return CardUnpoweredError(message, scard_code=code)
     if "protocol" in lowered and "mismatch" in lowered:
         return ProtocolMismatchError(message, scard_code=code)
-    if "no reader" in lowered or "reader" in lowered and "unavailable" in lowered:
+    if "no reader" in lowered or ("reader" in lowered and "unavailable" in lowered):
         return NoReaderError(message, scard_code=code)
     return CommunicationError(message, scard_code=code)
 
@@ -102,7 +103,7 @@ class PcscBackend:
     """
 
     def __init__(self) -> None:
-        self._connection: object | None = None
+        self._connection: Any = None
         self._connected = False
         self._reader_name: str | None = None
         self._protocol = "auto"
@@ -160,7 +161,7 @@ class PcscBackend:
         finally:
             scard.SCardReleaseContext(context)
 
-    def _select_reader(self, selector: str | int | None) -> object:
+    def _select_reader(self, selector: str | int | None) -> Any:
         from smartcard.System import readers as pcsc_readers
 
         available = list(pcsc_readers())
@@ -217,7 +218,7 @@ class PcscBackend:
             protocol_label = f"unknown({actual})"
         reader_info = next(
             (info for info in self.list_readers() if info.name == self._reader_name),
-            ReaderInfo(index=0, name=self._reader_name, card_present=True),
+            ReaderInfo(index=0, name=self._reader_name or "PC/SC reader", card_present=True),
         )
         return reader_info.model_copy(
             update={
@@ -243,10 +244,8 @@ class PcscBackend:
 
     def disconnect(self) -> None:
         if self._connection is not None:
-            try:
+            with contextlib.suppress(Exception):
                 self._connection.disconnect()
-            except Exception:
-                pass
         self._connection = None
         self._connected = False
 

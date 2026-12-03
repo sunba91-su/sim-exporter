@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from tests.mocks.mock_backend import MockCardBackend
 
 from sim_analyzer.core.backend import PcscBackend, translate_scard_error
 from sim_analyzer.exceptions import (
@@ -11,7 +12,6 @@ from sim_analyzer.exceptions import (
     ProtocolMismatchError,
     SharingViolationError,
 )
-from tests.mocks.mock_backend import MockCardBackend
 
 
 def test_mock_lists_reader() -> None:

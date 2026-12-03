@@ -3,8 +3,6 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from pydantic import BaseModel
-
 from sim_analyzer.models import AnalysisReport, ApduLogEntry, FileEntry
 
 SENSITIVE_KEYS = {
