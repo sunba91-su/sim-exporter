@@ -1,6 +1,6 @@
 {
   "schema_version": "sca.report/v1",
-  "generated_at": "2026-12-03T09:17:47.271637Z",
+  "generated_at": "2026-12-03T09:26:09.568685Z",
   "app_version": "0.1.0",
   "read_only": true,
   "offline": true,
@@ -4052,15 +4052,7 @@
       },
       "raw": "FF",
       "records": [],
-      "decoded": [
-        {
-          "tag": "FF",
-          "length": 1,
-          "value": "FF",
-          "truncated": true,
-          "children": []
-        }
-      ],
+      "decoded": [],
       "fields": [
         {
           "name": "lifecycle",
@@ -6187,7 +6179,7 @@
   "apdu_log": [
     {
       "sequence": 1,
-      "timestamp": "2026-12-03T09:17:47.266551Z",
+      "timestamp": "2026-12-03T09:26:09.563602Z",
       "command": "00A40004023F00",
       "response": "",
       "status_word": "612C",
@@ -6198,18 +6190,18 @@
     },
     {
       "sequence": 2,
-      "timestamp": "2026-12-03T09:17:47.266584Z",
+      "timestamp": "2026-12-03T09:26:09.563636Z",
       "command": "00C000002C",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.004,
+      "elapsed_ms": 0.003,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 3,
-      "timestamp": "2026-12-03T09:17:47.266704Z",
+      "timestamp": "2026-12-03T09:26:09.563749Z",
       "command": "00A40004023F00",
       "response": "",
       "status_word": "612C",
@@ -6220,7 +6212,7 @@
     },
     {
       "sequence": 4,
-      "timestamp": "2026-12-03T09:17:47.266722Z",
+      "timestamp": "2026-12-03T09:26:09.563768Z",
       "command": "00C000002C",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6231,7 +6223,7 @@
     },
     {
       "sequence": 5,
-      "timestamp": "2026-12-03T09:17:47.266783Z",
+      "timestamp": "2026-12-03T09:26:09.563831Z",
       "command": "00A40004022F00",
       "response": "",
       "status_word": "6116",
@@ -6242,7 +6234,7 @@
     },
     {
       "sequence": 6,
-      "timestamp": "2026-12-03T09:17:47.266797Z",
+      "timestamp": "2026-12-03T09:26:09.563846Z",
       "command": "00C0000016",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6253,7 +6245,7 @@
     },
     {
       "sequence": 7,
-      "timestamp": "2026-12-03T09:17:47.266831Z",
+      "timestamp": "2026-12-03T09:26:09.563884Z",
       "command": "00B2010400",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6264,7 +6256,7 @@
     },
     {
       "sequence": 8,
-      "timestamp": "2026-12-03T09:17:47.266856Z",
+      "timestamp": "2026-12-03T09:26:09.563909Z",
       "command": "00B2020400",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6275,18 +6267,18 @@
     },
     {
       "sequence": 9,
-      "timestamp": "2026-12-03T09:17:47.266877Z",
+      "timestamp": "2026-12-03T09:26:09.563930Z",
       "command": "00B2030400",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.001,
+      "elapsed_ms": 0.002,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 10,
-      "timestamp": "2026-12-03T09:17:47.266905Z",
+      "timestamp": "2026-12-03T09:26:09.563956Z",
       "command": "00A4040010A0000000871002FFFFFFFF8907090000",
       "response": "",
       "status_word": "6113",
@@ -6297,7 +6289,7 @@
     },
     {
       "sequence": 11,
-      "timestamp": "2026-12-03T09:17:47.266918Z",
+      "timestamp": "2026-12-03T09:26:09.563969Z",
       "command": "00C0000013",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6308,7 +6300,7 @@
     },
     {
       "sequence": 12,
-      "timestamp": "2026-12-03T09:17:47.266955Z",
+      "timestamp": "2026-12-03T09:26:09.564007Z",
       "command": "00A4040010A0000000871004FFFFFFFF8907090000",
       "response": "",
       "status_word": "6113",
@@ -6319,7 +6311,7 @@
     },
     {
       "sequence": 13,
-      "timestamp": "2026-12-03T09:17:47.266967Z",
+      "timestamp": "2026-12-03T09:26:09.564020Z",
       "command": "00C0000013",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6330,7 +6322,7 @@
     },
     {
       "sequence": 14,
-      "timestamp": "2026-12-03T09:17:47.267001Z",
+      "timestamp": "2026-12-03T09:26:09.564052Z",
       "command": "00A4040008A000000003000000",
       "response": "",
       "status_word": "6100",
@@ -6341,7 +6333,7 @@
     },
     {
       "sequence": 15,
-      "timestamp": "2026-12-03T09:17:47.267013Z",
+      "timestamp": "2026-12-03T09:26:09.564064Z",
       "command": "00C0000000",
       "response": "",
       "status_word": "9000",
@@ -6352,7 +6344,7 @@
     },
     {
       "sequence": 16,
-      "timestamp": "2026-12-03T09:17:47.267031Z",
+      "timestamp": "2026-12-03T09:26:09.564082Z",
       "command": "00A40004023F00",
       "response": "",
       "status_word": "612C",
@@ -6363,7 +6355,7 @@
     },
     {
       "sequence": 17,
-      "timestamp": "2026-12-03T09:17:47.267042Z",
+      "timestamp": "2026-12-03T09:26:09.564094Z",
       "command": "00C000002C",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6374,7 +6366,7 @@
     },
     {
       "sequence": 18,
-      "timestamp": "2026-12-03T09:17:47.267070Z",
+      "timestamp": "2026-12-03T09:26:09.564132Z",
       "command": "00A40004023F00",
       "response": "",
       "status_word": "612C",
@@ -6385,7 +6377,7 @@
     },
     {
       "sequence": 19,
-      "timestamp": "2026-12-03T09:17:47.267081Z",
+      "timestamp": "2026-12-03T09:26:09.564143Z",
       "command": "00C000002C",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6396,7 +6388,7 @@
     },
     {
       "sequence": 20,
-      "timestamp": "2026-12-03T09:17:47.267103Z",
+      "timestamp": "2026-12-03T09:26:09.564165Z",
       "command": "00A40004022FE2",
       "response": "",
       "status_word": "6117",
@@ -6407,7 +6399,7 @@
     },
     {
       "sequence": 21,
-      "timestamp": "2026-12-03T09:17:47.267115Z",
+      "timestamp": "2026-12-03T09:26:09.564176Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6418,7 +6410,7 @@
     },
     {
       "sequence": 22,
-      "timestamp": "2026-12-03T09:17:47.267175Z",
+      "timestamp": "2026-12-03T09:26:09.564233Z",
       "command": "00B000000A",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6429,18 +6421,18 @@
     },
     {
       "sequence": 23,
-      "timestamp": "2026-12-03T09:17:47.267220Z",
+      "timestamp": "2026-12-03T09:26:09.564283Z",
       "command": "00A40004022F00",
       "response": "",
       "status_word": "6116",
       "status_meaning": "More data available: 22 bytes (GET RESPONSE required)",
-      "elapsed_ms": 0.002,
+      "elapsed_ms": 0.003,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 24,
-      "timestamp": "2026-12-03T09:17:47.267233Z",
+      "timestamp": "2026-12-03T09:26:09.564302Z",
       "command": "00C0000016",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6451,7 +6443,7 @@
     },
     {
       "sequence": 25,
-      "timestamp": "2026-12-03T09:17:47.267273Z",
+      "timestamp": "2026-12-03T09:26:09.564353Z",
       "command": "00B2010414",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6462,30 +6454,41 @@
     },
     {
       "sequence": 26,
-      "timestamp": "2026-12-03T09:17:47.267290Z",
+      "timestamp": "2026-12-03T09:26:09.564375Z",
       "command": "00B2020414",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.001,
+      "elapsed_ms": 0.002,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 27,
-      "timestamp": "2026-12-03T09:17:47.267303Z",
+      "timestamp": "2026-12-03T09:26:09.564396Z",
       "command": "00B2030414",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.001,
+      "elapsed_ms": 0.002,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 28,
-      "timestamp": "2026-12-03T09:17:47.267331Z",
+      "timestamp": "2026-12-03T09:26:09.564444Z",
       "command": "00A40004022F05",
+      "response": "",
+      "status_word": "6A82",
+      "status_meaning": "File not found or application not found",
+      "elapsed_ms": 0.003,
+      "policy": "Read-oriented command accepted by the read-only APDU policy.",
+      "note": null
+    },
+    {
+      "sequence": 29,
+      "timestamp": "2026-12-03T09:26:09.564482Z",
+      "command": "00A40004022F08",
       "response": "",
       "status_word": "6A82",
       "status_meaning": "File not found or application not found",
@@ -6494,19 +6497,8 @@
       "note": null
     },
     {
-      "sequence": 29,
-      "timestamp": "2026-12-03T09:17:47.267353Z",
-      "command": "00A40004022F08",
-      "response": "",
-      "status_word": "6A82",
-      "status_meaning": "File not found or application not found",
-      "elapsed_ms": 0.001,
-      "policy": "Read-oriented command accepted by the read-only APDU policy.",
-      "note": null
-    },
-    {
       "sequence": 30,
-      "timestamp": "2026-12-03T09:17:47.267369Z",
+      "timestamp": "2026-12-03T09:26:09.564508Z",
       "command": "00A4040010A0000000871002FFFFFFFF8907090000",
       "response": "",
       "status_word": "6113",
@@ -6517,29 +6509,29 @@
     },
     {
       "sequence": 31,
-      "timestamp": "2026-12-03T09:17:47.267381Z",
+      "timestamp": "2026-12-03T09:26:09.564527Z",
       "command": "00C0000013",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.001,
+      "elapsed_ms": 0.002,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 32,
-      "timestamp": "2026-12-03T09:17:47.267397Z",
+      "timestamp": "2026-12-03T09:26:09.564551Z",
       "command": "00A40004026F46",
       "response": "",
       "status_word": "6117",
       "status_meaning": "More data available: 23 bytes (GET RESPONSE required)",
-      "elapsed_ms": 0.001,
+      "elapsed_ms": 0.002,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 33,
-      "timestamp": "2026-12-03T09:17:47.267408Z",
+      "timestamp": "2026-12-03T09:26:09.564569Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6550,29 +6542,29 @@
     },
     {
       "sequence": 34,
-      "timestamp": "2026-12-03T09:17:47.267451Z",
+      "timestamp": "2026-12-03T09:26:09.564628Z",
       "command": "00B0000011",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.003,
+      "elapsed_ms": 0.004,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 35,
-      "timestamp": "2026-12-03T09:17:47.267480Z",
+      "timestamp": "2026-12-03T09:26:09.564845Z",
       "command": "00A40004026FAD",
       "response": "",
       "status_word": "6117",
       "status_meaning": "More data available: 23 bytes (GET RESPONSE required)",
-      "elapsed_ms": 0.001,
+      "elapsed_ms": 0.003,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 36,
-      "timestamp": "2026-12-03T09:17:47.267492Z",
+      "timestamp": "2026-12-03T09:26:09.564860Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6583,7 +6575,7 @@
     },
     {
       "sequence": 37,
-      "timestamp": "2026-12-03T09:17:47.267525Z",
+      "timestamp": "2026-12-03T09:26:09.564906Z",
       "command": "00B0000004",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6594,18 +6586,18 @@
     },
     {
       "sequence": 38,
-      "timestamp": "2026-12-03T09:17:47.267546Z",
+      "timestamp": "2026-12-03T09:26:09.564929Z",
       "command": "00A40004026F05",
       "response": "",
       "status_word": "6117",
       "status_meaning": "More data available: 23 bytes (GET RESPONSE required)",
-      "elapsed_ms": 0.001,
+      "elapsed_ms": 0.002,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 39,
-      "timestamp": "2026-12-03T09:17:47.267556Z",
+      "timestamp": "2026-12-03T09:26:09.564941Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6616,29 +6608,29 @@
     },
     {
       "sequence": 40,
-      "timestamp": "2026-12-03T09:17:47.267590Z",
+      "timestamp": "2026-12-03T09:26:09.564978Z",
       "command": "00B0000002",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.002,
+      "elapsed_ms": 0.001,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 41,
-      "timestamp": "2026-12-03T09:17:47.267612Z",
+      "timestamp": "2026-12-03T09:26:09.564998Z",
       "command": "00A40004026F38",
       "response": "",
       "status_word": "6117",
       "status_meaning": "More data available: 23 bytes (GET RESPONSE required)",
-      "elapsed_ms": 0.002,
+      "elapsed_ms": 0.001,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 42,
-      "timestamp": "2026-12-03T09:17:47.267622Z",
+      "timestamp": "2026-12-03T09:26:09.565009Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6649,7 +6641,7 @@
     },
     {
       "sequence": 43,
-      "timestamp": "2026-12-03T09:17:47.267656Z",
+      "timestamp": "2026-12-03T09:26:09.565042Z",
       "command": "00B000000A",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6660,7 +6652,7 @@
     },
     {
       "sequence": 44,
-      "timestamp": "2026-12-03T09:17:47.268642Z",
+      "timestamp": "2026-12-03T09:26:09.565934Z",
       "command": "00A40004026F56",
       "response": "",
       "status_word": "6117",
@@ -6671,7 +6663,7 @@
     },
     {
       "sequence": 45,
-      "timestamp": "2026-12-03T09:17:47.268661Z",
+      "timestamp": "2026-12-03T09:26:09.565954Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6682,7 +6674,7 @@
     },
     {
       "sequence": 46,
-      "timestamp": "2026-12-03T09:17:47.268714Z",
+      "timestamp": "2026-12-03T09:26:09.566005Z",
       "command": "00B0000009",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6693,18 +6685,18 @@
     },
     {
       "sequence": 47,
-      "timestamp": "2026-12-03T09:17:47.269182Z",
+      "timestamp": "2026-12-03T09:26:09.566240Z",
       "command": "00A40004026FC5",
       "response": "",
       "status_word": "6116",
       "status_meaning": "More data available: 22 bytes (GET RESPONSE required)",
-      "elapsed_ms": 0.004,
+      "elapsed_ms": 0.003,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 48,
-      "timestamp": "2026-12-03T09:17:47.269199Z",
+      "timestamp": "2026-12-03T09:26:09.566255Z",
       "command": "00C0000016",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6715,7 +6707,7 @@
     },
     {
       "sequence": 49,
-      "timestamp": "2026-12-03T09:17:47.269244Z",
+      "timestamp": "2026-12-03T09:26:09.566298Z",
       "command": "00B2010430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6726,7 +6718,7 @@
     },
     {
       "sequence": 50,
-      "timestamp": "2026-12-03T09:17:47.269260Z",
+      "timestamp": "2026-12-03T09:26:09.566313Z",
       "command": "00B2020430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6737,7 +6729,7 @@
     },
     {
       "sequence": 51,
-      "timestamp": "2026-12-03T09:17:47.269273Z",
+      "timestamp": "2026-12-03T09:26:09.566325Z",
       "command": "00B2030430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6748,7 +6740,7 @@
     },
     {
       "sequence": 52,
-      "timestamp": "2026-12-03T09:17:47.269283Z",
+      "timestamp": "2026-12-03T09:26:09.566337Z",
       "command": "00B2040430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6759,7 +6751,7 @@
     },
     {
       "sequence": 53,
-      "timestamp": "2026-12-03T09:17:47.269294Z",
+      "timestamp": "2026-12-03T09:26:09.566348Z",
       "command": "00B2050430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6770,7 +6762,7 @@
     },
     {
       "sequence": 54,
-      "timestamp": "2026-12-03T09:17:47.269306Z",
+      "timestamp": "2026-12-03T09:26:09.566359Z",
       "command": "00B2060430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6781,7 +6773,7 @@
     },
     {
       "sequence": 55,
-      "timestamp": "2026-12-03T09:17:47.269316Z",
+      "timestamp": "2026-12-03T09:26:09.566371Z",
       "command": "00B2070430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6792,7 +6784,7 @@
     },
     {
       "sequence": 56,
-      "timestamp": "2026-12-03T09:17:47.269327Z",
+      "timestamp": "2026-12-03T09:26:09.566381Z",
       "command": "00B2080430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6803,7 +6795,7 @@
     },
     {
       "sequence": 57,
-      "timestamp": "2026-12-03T09:17:47.269339Z",
+      "timestamp": "2026-12-03T09:26:09.566391Z",
       "command": "00B2090430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6814,7 +6806,7 @@
     },
     {
       "sequence": 58,
-      "timestamp": "2026-12-03T09:17:47.269349Z",
+      "timestamp": "2026-12-03T09:26:09.566402Z",
       "command": "00B20A0430",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6825,7 +6817,7 @@
     },
     {
       "sequence": 59,
-      "timestamp": "2026-12-03T09:17:47.269441Z",
+      "timestamp": "2026-12-03T09:26:09.566495Z",
       "command": "00A40004026FC6",
       "response": "",
       "status_word": "6116",
@@ -6836,7 +6828,7 @@
     },
     {
       "sequence": 60,
-      "timestamp": "2026-12-03T09:17:47.269454Z",
+      "timestamp": "2026-12-03T09:26:09.566509Z",
       "command": "00C0000016",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6847,7 +6839,7 @@
     },
     {
       "sequence": 61,
-      "timestamp": "2026-12-03T09:17:47.269492Z",
+      "timestamp": "2026-12-03T09:26:09.566548Z",
       "command": "00B2010408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6858,7 +6850,7 @@
     },
     {
       "sequence": 62,
-      "timestamp": "2026-12-03T09:17:47.269504Z",
+      "timestamp": "2026-12-03T09:26:09.566561Z",
       "command": "00B2020408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6869,7 +6861,7 @@
     },
     {
       "sequence": 63,
-      "timestamp": "2026-12-03T09:17:47.269517Z",
+      "timestamp": "2026-12-03T09:26:09.566572Z",
       "command": "00B2030408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6880,7 +6872,7 @@
     },
     {
       "sequence": 64,
-      "timestamp": "2026-12-03T09:17:47.269527Z",
+      "timestamp": "2026-12-03T09:26:09.566582Z",
       "command": "00B2040408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6891,7 +6883,7 @@
     },
     {
       "sequence": 65,
-      "timestamp": "2026-12-03T09:17:47.269538Z",
+      "timestamp": "2026-12-03T09:26:09.566592Z",
       "command": "00B2050408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6902,7 +6894,7 @@
     },
     {
       "sequence": 66,
-      "timestamp": "2026-12-03T09:17:47.269549Z",
+      "timestamp": "2026-12-03T09:26:09.566604Z",
       "command": "00B2060408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6913,7 +6905,7 @@
     },
     {
       "sequence": 67,
-      "timestamp": "2026-12-03T09:17:47.269558Z",
+      "timestamp": "2026-12-03T09:26:09.566615Z",
       "command": "00B2070408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6924,7 +6916,7 @@
     },
     {
       "sequence": 68,
-      "timestamp": "2026-12-03T09:17:47.269569Z",
+      "timestamp": "2026-12-03T09:26:09.566625Z",
       "command": "00B2080408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6935,7 +6927,7 @@
     },
     {
       "sequence": 69,
-      "timestamp": "2026-12-03T09:17:47.269579Z",
+      "timestamp": "2026-12-03T09:26:09.566636Z",
       "command": "00B2090408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6946,7 +6938,7 @@
     },
     {
       "sequence": 70,
-      "timestamp": "2026-12-03T09:17:47.269589Z",
+      "timestamp": "2026-12-03T09:26:09.566648Z",
       "command": "00B20A0408",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6957,18 +6949,18 @@
     },
     {
       "sequence": 71,
-      "timestamp": "2026-12-03T09:17:47.269691Z",
+      "timestamp": "2026-12-03T09:26:09.566741Z",
       "command": "00A40004026FCD",
       "response": "",
       "status_word": "6117",
       "status_meaning": "More data available: 23 bytes (GET RESPONSE required)",
-      "elapsed_ms": 0.003,
+      "elapsed_ms": 0.002,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 72,
-      "timestamp": "2026-12-03T09:17:47.269706Z",
+      "timestamp": "2026-12-03T09:26:09.566755Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6979,7 +6971,7 @@
     },
     {
       "sequence": 73,
-      "timestamp": "2026-12-03T09:17:47.269750Z",
+      "timestamp": "2026-12-03T09:26:09.566794Z",
       "command": "00B000001B",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -6990,18 +6982,18 @@
     },
     {
       "sequence": 74,
-      "timestamp": "2026-12-03T09:17:47.269935Z",
+      "timestamp": "2026-12-03T09:26:09.566911Z",
       "command": "00A40004026F60",
       "response": "",
       "status_word": "6116",
       "status_meaning": "More data available: 22 bytes (GET RESPONSE required)",
-      "elapsed_ms": 0.003,
+      "elapsed_ms": 0.002,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 75,
-      "timestamp": "2026-12-03T09:17:47.269949Z",
+      "timestamp": "2026-12-03T09:26:09.566924Z",
       "command": "00C0000016",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7012,7 +7004,7 @@
     },
     {
       "sequence": 76,
-      "timestamp": "2026-12-03T09:17:47.269992Z",
+      "timestamp": "2026-12-03T09:26:09.566969Z",
       "command": "00B2010405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7023,18 +7015,18 @@
     },
     {
       "sequence": 77,
-      "timestamp": "2026-12-03T09:17:47.270006Z",
+      "timestamp": "2026-12-03T09:26:09.566982Z",
       "command": "00B2020405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.002,
+      "elapsed_ms": 0.001,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 78,
-      "timestamp": "2026-12-03T09:17:47.270022Z",
+      "timestamp": "2026-12-03T09:26:09.566993Z",
       "command": "00B2030405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7045,7 +7037,7 @@
     },
     {
       "sequence": 79,
-      "timestamp": "2026-12-03T09:17:47.270033Z",
+      "timestamp": "2026-12-03T09:26:09.567004Z",
       "command": "00B2040405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7056,7 +7048,7 @@
     },
     {
       "sequence": 80,
-      "timestamp": "2026-12-03T09:17:47.270043Z",
+      "timestamp": "2026-12-03T09:26:09.567014Z",
       "command": "00B2050405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7067,7 +7059,7 @@
     },
     {
       "sequence": 81,
-      "timestamp": "2026-12-03T09:17:47.270053Z",
+      "timestamp": "2026-12-03T09:26:09.567025Z",
       "command": "00B2060405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7078,7 +7070,7 @@
     },
     {
       "sequence": 82,
-      "timestamp": "2026-12-03T09:17:47.270063Z",
+      "timestamp": "2026-12-03T09:26:09.567036Z",
       "command": "00B2070405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7089,7 +7081,7 @@
     },
     {
       "sequence": 83,
-      "timestamp": "2026-12-03T09:17:47.270073Z",
+      "timestamp": "2026-12-03T09:26:09.567046Z",
       "command": "00B2080405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7100,7 +7092,7 @@
     },
     {
       "sequence": 84,
-      "timestamp": "2026-12-03T09:17:47.270082Z",
+      "timestamp": "2026-12-03T09:26:09.567057Z",
       "command": "00B2090405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7111,7 +7103,7 @@
     },
     {
       "sequence": 85,
-      "timestamp": "2026-12-03T09:17:47.270092Z",
+      "timestamp": "2026-12-03T09:26:09.567066Z",
       "command": "00B20A0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7122,7 +7114,7 @@
     },
     {
       "sequence": 86,
-      "timestamp": "2026-12-03T09:17:47.270104Z",
+      "timestamp": "2026-12-03T09:26:09.567076Z",
       "command": "00B20B0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7133,7 +7125,7 @@
     },
     {
       "sequence": 87,
-      "timestamp": "2026-12-03T09:17:47.270114Z",
+      "timestamp": "2026-12-03T09:26:09.567085Z",
       "command": "00B20C0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7144,7 +7136,7 @@
     },
     {
       "sequence": 88,
-      "timestamp": "2026-12-03T09:17:47.270124Z",
+      "timestamp": "2026-12-03T09:26:09.567094Z",
       "command": "00B20D0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7155,7 +7147,7 @@
     },
     {
       "sequence": 89,
-      "timestamp": "2026-12-03T09:17:47.270134Z",
+      "timestamp": "2026-12-03T09:26:09.567104Z",
       "command": "00B20E0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7166,7 +7158,7 @@
     },
     {
       "sequence": 90,
-      "timestamp": "2026-12-03T09:17:47.270144Z",
+      "timestamp": "2026-12-03T09:26:09.567113Z",
       "command": "00B20F0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7177,7 +7169,7 @@
     },
     {
       "sequence": 91,
-      "timestamp": "2026-12-03T09:17:47.270154Z",
+      "timestamp": "2026-12-03T09:26:09.567124Z",
       "command": "00B2100405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7188,7 +7180,7 @@
     },
     {
       "sequence": 92,
-      "timestamp": "2026-12-03T09:17:47.270163Z",
+      "timestamp": "2026-12-03T09:26:09.567134Z",
       "command": "00B2110405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7199,7 +7191,7 @@
     },
     {
       "sequence": 93,
-      "timestamp": "2026-12-03T09:17:47.270174Z",
+      "timestamp": "2026-12-03T09:26:09.567145Z",
       "command": "00B2120405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7210,7 +7202,7 @@
     },
     {
       "sequence": 94,
-      "timestamp": "2026-12-03T09:17:47.270185Z",
+      "timestamp": "2026-12-03T09:26:09.567155Z",
       "command": "00B2130405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7221,7 +7213,7 @@
     },
     {
       "sequence": 95,
-      "timestamp": "2026-12-03T09:17:47.270195Z",
+      "timestamp": "2026-12-03T09:26:09.567166Z",
       "command": "00B2140405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7232,7 +7224,7 @@
     },
     {
       "sequence": 96,
-      "timestamp": "2026-12-03T09:17:47.270231Z",
+      "timestamp": "2026-12-03T09:26:09.567200Z",
       "command": "00A40004026F61",
       "response": "",
       "status_word": "6116",
@@ -7243,7 +7235,7 @@
     },
     {
       "sequence": 97,
-      "timestamp": "2026-12-03T09:17:47.270243Z",
+      "timestamp": "2026-12-03T09:26:09.567212Z",
       "command": "00C0000016",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7254,18 +7246,18 @@
     },
     {
       "sequence": 98,
-      "timestamp": "2026-12-03T09:17:47.270278Z",
+      "timestamp": "2026-12-03T09:26:09.567248Z",
       "command": "00B2010405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.002,
+      "elapsed_ms": 0.001,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 99,
-      "timestamp": "2026-12-03T09:17:47.270291Z",
+      "timestamp": "2026-12-03T09:26:09.567260Z",
       "command": "00B2020405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7276,7 +7268,7 @@
     },
     {
       "sequence": 100,
-      "timestamp": "2026-12-03T09:17:47.270302Z",
+      "timestamp": "2026-12-03T09:26:09.567273Z",
       "command": "00B2030405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7287,7 +7279,7 @@
     },
     {
       "sequence": 101,
-      "timestamp": "2026-12-03T09:17:47.270312Z",
+      "timestamp": "2026-12-03T09:26:09.567283Z",
       "command": "00B2040405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7298,7 +7290,7 @@
     },
     {
       "sequence": 102,
-      "timestamp": "2026-12-03T09:17:47.270321Z",
+      "timestamp": "2026-12-03T09:26:09.567292Z",
       "command": "00B2050405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7309,7 +7301,7 @@
     },
     {
       "sequence": 103,
-      "timestamp": "2026-12-03T09:17:47.270331Z",
+      "timestamp": "2026-12-03T09:26:09.567302Z",
       "command": "00B2060405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7320,7 +7312,7 @@
     },
     {
       "sequence": 104,
-      "timestamp": "2026-12-03T09:17:47.270340Z",
+      "timestamp": "2026-12-03T09:26:09.567312Z",
       "command": "00B2070405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7331,7 +7323,7 @@
     },
     {
       "sequence": 105,
-      "timestamp": "2026-12-03T09:17:47.270351Z",
+      "timestamp": "2026-12-03T09:26:09.567351Z",
       "command": "00B2080405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7342,7 +7334,7 @@
     },
     {
       "sequence": 106,
-      "timestamp": "2026-12-03T09:17:47.270361Z",
+      "timestamp": "2026-12-03T09:26:09.567361Z",
       "command": "00B2090405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7353,7 +7345,7 @@
     },
     {
       "sequence": 107,
-      "timestamp": "2026-12-03T09:17:47.270371Z",
+      "timestamp": "2026-12-03T09:26:09.567371Z",
       "command": "00B20A0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7364,7 +7356,7 @@
     },
     {
       "sequence": 108,
-      "timestamp": "2026-12-03T09:17:47.270382Z",
+      "timestamp": "2026-12-03T09:26:09.567384Z",
       "command": "00B20B0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7375,7 +7367,7 @@
     },
     {
       "sequence": 109,
-      "timestamp": "2026-12-03T09:17:47.270392Z",
+      "timestamp": "2026-12-03T09:26:09.567395Z",
       "command": "00B20C0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7386,7 +7378,7 @@
     },
     {
       "sequence": 110,
-      "timestamp": "2026-12-03T09:17:47.270402Z",
+      "timestamp": "2026-12-03T09:26:09.567405Z",
       "command": "00B20D0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7397,7 +7389,7 @@
     },
     {
       "sequence": 111,
-      "timestamp": "2026-12-03T09:17:47.270415Z",
+      "timestamp": "2026-12-03T09:26:09.567419Z",
       "command": "00B20E0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7408,7 +7400,7 @@
     },
     {
       "sequence": 112,
-      "timestamp": "2026-12-03T09:17:47.270425Z",
+      "timestamp": "2026-12-03T09:26:09.567428Z",
       "command": "00B20F0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7419,7 +7411,7 @@
     },
     {
       "sequence": 113,
-      "timestamp": "2026-12-03T09:17:47.270436Z",
+      "timestamp": "2026-12-03T09:26:09.567439Z",
       "command": "00B2100405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7430,7 +7422,7 @@
     },
     {
       "sequence": 114,
-      "timestamp": "2026-12-03T09:17:47.270447Z",
+      "timestamp": "2026-12-03T09:26:09.567450Z",
       "command": "00B2110405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7441,7 +7433,7 @@
     },
     {
       "sequence": 115,
-      "timestamp": "2026-12-03T09:17:47.270458Z",
+      "timestamp": "2026-12-03T09:26:09.567460Z",
       "command": "00B2120405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7452,7 +7444,7 @@
     },
     {
       "sequence": 116,
-      "timestamp": "2026-12-03T09:17:47.270468Z",
+      "timestamp": "2026-12-03T09:26:09.567469Z",
       "command": "00B2130405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7463,7 +7455,7 @@
     },
     {
       "sequence": 117,
-      "timestamp": "2026-12-03T09:17:47.270477Z",
+      "timestamp": "2026-12-03T09:26:09.567479Z",
       "command": "00B2140405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7474,7 +7466,7 @@
     },
     {
       "sequence": 118,
-      "timestamp": "2026-12-03T09:17:47.270508Z",
+      "timestamp": "2026-12-03T09:26:09.567511Z",
       "command": "00A40004026F62",
       "response": "",
       "status_word": "6116",
@@ -7485,7 +7477,7 @@
     },
     {
       "sequence": 119,
-      "timestamp": "2026-12-03T09:17:47.270519Z",
+      "timestamp": "2026-12-03T09:26:09.567524Z",
       "command": "00C0000016",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7496,18 +7488,18 @@
     },
     {
       "sequence": 120,
-      "timestamp": "2026-12-03T09:17:47.270552Z",
+      "timestamp": "2026-12-03T09:26:09.567558Z",
       "command": "00B2010405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
       "status_meaning": "Success",
-      "elapsed_ms": 0.002,
+      "elapsed_ms": 0.001,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 121,
-      "timestamp": "2026-12-03T09:17:47.270563Z",
+      "timestamp": "2026-12-03T09:26:09.567570Z",
       "command": "00B2020405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7518,7 +7510,7 @@
     },
     {
       "sequence": 122,
-      "timestamp": "2026-12-03T09:17:47.270575Z",
+      "timestamp": "2026-12-03T09:26:09.567582Z",
       "command": "00B2030405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7529,7 +7521,7 @@
     },
     {
       "sequence": 123,
-      "timestamp": "2026-12-03T09:17:47.270586Z",
+      "timestamp": "2026-12-03T09:26:09.567593Z",
       "command": "00B2040405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7540,7 +7532,7 @@
     },
     {
       "sequence": 124,
-      "timestamp": "2026-12-03T09:17:47.270596Z",
+      "timestamp": "2026-12-03T09:26:09.567603Z",
       "command": "00B2050405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7551,7 +7543,7 @@
     },
     {
       "sequence": 125,
-      "timestamp": "2026-12-03T09:17:47.270605Z",
+      "timestamp": "2026-12-03T09:26:09.567613Z",
       "command": "00B2060405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7562,7 +7554,7 @@
     },
     {
       "sequence": 126,
-      "timestamp": "2026-12-03T09:17:47.270615Z",
+      "timestamp": "2026-12-03T09:26:09.567624Z",
       "command": "00B2070405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7573,7 +7565,7 @@
     },
     {
       "sequence": 127,
-      "timestamp": "2026-12-03T09:17:47.270624Z",
+      "timestamp": "2026-12-03T09:26:09.567634Z",
       "command": "00B2080405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7584,7 +7576,7 @@
     },
     {
       "sequence": 128,
-      "timestamp": "2026-12-03T09:17:47.270634Z",
+      "timestamp": "2026-12-03T09:26:09.567644Z",
       "command": "00B2090405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7595,7 +7587,7 @@
     },
     {
       "sequence": 129,
-      "timestamp": "2026-12-03T09:17:47.270644Z",
+      "timestamp": "2026-12-03T09:26:09.567654Z",
       "command": "00B20A0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7606,7 +7598,7 @@
     },
     {
       "sequence": 130,
-      "timestamp": "2026-12-03T09:17:47.270654Z",
+      "timestamp": "2026-12-03T09:26:09.567663Z",
       "command": "00B20B0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7617,7 +7609,7 @@
     },
     {
       "sequence": 131,
-      "timestamp": "2026-12-03T09:17:47.270665Z",
+      "timestamp": "2026-12-03T09:26:09.567673Z",
       "command": "00B20C0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7628,7 +7620,7 @@
     },
     {
       "sequence": 132,
-      "timestamp": "2026-12-03T09:17:47.270674Z",
+      "timestamp": "2026-12-03T09:26:09.567684Z",
       "command": "00B20D0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7639,7 +7631,7 @@
     },
     {
       "sequence": 133,
-      "timestamp": "2026-12-03T09:17:47.270685Z",
+      "timestamp": "2026-12-03T09:26:09.567694Z",
       "command": "00B20E0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7650,7 +7642,7 @@
     },
     {
       "sequence": 134,
-      "timestamp": "2026-12-03T09:17:47.270695Z",
+      "timestamp": "2026-12-03T09:26:09.567704Z",
       "command": "00B20F0405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7661,7 +7653,7 @@
     },
     {
       "sequence": 135,
-      "timestamp": "2026-12-03T09:17:47.270704Z",
+      "timestamp": "2026-12-03T09:26:09.567714Z",
       "command": "00B2100405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7672,7 +7664,7 @@
     },
     {
       "sequence": 136,
-      "timestamp": "2026-12-03T09:17:47.270714Z",
+      "timestamp": "2026-12-03T09:26:09.567724Z",
       "command": "00B2110405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7683,7 +7675,7 @@
     },
     {
       "sequence": 137,
-      "timestamp": "2026-12-03T09:17:47.270725Z",
+      "timestamp": "2026-12-03T09:26:09.567734Z",
       "command": "00B2120405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7694,7 +7686,7 @@
     },
     {
       "sequence": 138,
-      "timestamp": "2026-12-03T09:17:47.270735Z",
+      "timestamp": "2026-12-03T09:26:09.567744Z",
       "command": "00B2130405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7705,7 +7697,7 @@
     },
     {
       "sequence": 139,
-      "timestamp": "2026-12-03T09:17:47.270745Z",
+      "timestamp": "2026-12-03T09:26:09.567754Z",
       "command": "00B2140405",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7716,7 +7708,7 @@
     },
     {
       "sequence": 140,
-      "timestamp": "2026-12-03T09:17:47.270778Z",
+      "timestamp": "2026-12-03T09:26:09.567783Z",
       "command": "00A40004026F7B",
       "response": "",
       "status_word": "6116",
@@ -7727,7 +7719,7 @@
     },
     {
       "sequence": 141,
-      "timestamp": "2026-12-03T09:17:47.270789Z",
+      "timestamp": "2026-12-03T09:26:09.567796Z",
       "command": "00C0000016",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7738,7 +7730,7 @@
     },
     {
       "sequence": 142,
-      "timestamp": "2026-12-03T09:17:47.270821Z",
+      "timestamp": "2026-12-03T09:26:09.567829Z",
       "command": "00B2010403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7749,7 +7741,7 @@
     },
     {
       "sequence": 143,
-      "timestamp": "2026-12-03T09:17:47.270833Z",
+      "timestamp": "2026-12-03T09:26:09.567842Z",
       "command": "00B2020403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7760,7 +7752,7 @@
     },
     {
       "sequence": 144,
-      "timestamp": "2026-12-03T09:17:47.270844Z",
+      "timestamp": "2026-12-03T09:26:09.567853Z",
       "command": "00B2030403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7771,7 +7763,7 @@
     },
     {
       "sequence": 145,
-      "timestamp": "2026-12-03T09:17:47.270854Z",
+      "timestamp": "2026-12-03T09:26:09.567863Z",
       "command": "00B2040403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7782,7 +7774,7 @@
     },
     {
       "sequence": 146,
-      "timestamp": "2026-12-03T09:17:47.270864Z",
+      "timestamp": "2026-12-03T09:26:09.567873Z",
       "command": "00B2050403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7793,7 +7785,7 @@
     },
     {
       "sequence": 147,
-      "timestamp": "2026-12-03T09:17:47.270873Z",
+      "timestamp": "2026-12-03T09:26:09.567885Z",
       "command": "00B2060403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7804,7 +7796,7 @@
     },
     {
       "sequence": 148,
-      "timestamp": "2026-12-03T09:17:47.270884Z",
+      "timestamp": "2026-12-03T09:26:09.567894Z",
       "command": "00B2070403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7815,7 +7807,7 @@
     },
     {
       "sequence": 149,
-      "timestamp": "2026-12-03T09:17:47.270895Z",
+      "timestamp": "2026-12-03T09:26:09.567904Z",
       "command": "00B2080403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7826,7 +7818,7 @@
     },
     {
       "sequence": 150,
-      "timestamp": "2026-12-03T09:17:47.270905Z",
+      "timestamp": "2026-12-03T09:26:09.567914Z",
       "command": "00B2090403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7837,7 +7829,7 @@
     },
     {
       "sequence": 151,
-      "timestamp": "2026-12-03T09:17:47.270916Z",
+      "timestamp": "2026-12-03T09:26:09.567923Z",
       "command": "00B20A0403",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7848,7 +7840,7 @@
     },
     {
       "sequence": 152,
-      "timestamp": "2026-12-03T09:17:47.270960Z",
+      "timestamp": "2026-12-03T09:26:09.567968Z",
       "command": "00A40004026FDB",
       "response": "",
       "status_word": "6117",
@@ -7859,7 +7851,7 @@
     },
     {
       "sequence": 153,
-      "timestamp": "2026-12-03T09:17:47.270972Z",
+      "timestamp": "2026-12-03T09:26:09.567981Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7870,7 +7862,7 @@
     },
     {
       "sequence": 154,
-      "timestamp": "2026-12-03T09:17:47.271009Z",
+      "timestamp": "2026-12-03T09:26:09.568020Z",
       "command": "00B0000001",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7881,7 +7873,7 @@
     },
     {
       "sequence": 155,
-      "timestamp": "2026-12-03T09:17:47.271030Z",
+      "timestamp": "2026-12-03T09:26:09.568040Z",
       "command": "00A4040010A0000000871004FFFFFFFF8907090000",
       "response": "",
       "status_word": "6113",
@@ -7892,7 +7884,7 @@
     },
     {
       "sequence": 156,
-      "timestamp": "2026-12-03T09:17:47.271041Z",
+      "timestamp": "2026-12-03T09:26:09.568051Z",
       "command": "00C0000013",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7903,7 +7895,7 @@
     },
     {
       "sequence": 157,
-      "timestamp": "2026-12-03T09:17:47.271056Z",
+      "timestamp": "2026-12-03T09:26:09.568067Z",
       "command": "00A40004026F07",
       "response": "",
       "status_word": "6117",
@@ -7914,7 +7906,7 @@
     },
     {
       "sequence": 158,
-      "timestamp": "2026-12-03T09:17:47.271067Z",
+      "timestamp": "2026-12-03T09:26:09.568077Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7925,7 +7917,7 @@
     },
     {
       "sequence": 159,
-      "timestamp": "2026-12-03T09:17:47.271100Z",
+      "timestamp": "2026-12-03T09:26:09.568112Z",
       "command": "00B0000001",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7936,7 +7928,7 @@
     },
     {
       "sequence": 160,
-      "timestamp": "2026-12-03T09:17:47.271265Z",
+      "timestamp": "2026-12-03T09:26:09.568226Z",
       "command": "00A40004026F03",
       "response": "",
       "status_word": "6117",
@@ -7947,7 +7939,7 @@
     },
     {
       "sequence": 161,
-      "timestamp": "2026-12-03T09:17:47.271278Z",
+      "timestamp": "2026-12-03T09:26:09.568239Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7958,7 +7950,7 @@
     },
     {
       "sequence": 162,
-      "timestamp": "2026-12-03T09:17:47.271316Z",
+      "timestamp": "2026-12-03T09:26:09.568276Z",
       "command": "00B0000023",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7969,7 +7961,7 @@
     },
     {
       "sequence": 163,
-      "timestamp": "2026-12-03T09:17:47.271340Z",
+      "timestamp": "2026-12-03T09:26:09.568300Z",
       "command": "00A40004026F09",
       "response": "",
       "status_word": "6117",
@@ -7980,7 +7972,7 @@
     },
     {
       "sequence": 164,
-      "timestamp": "2026-12-03T09:17:47.271351Z",
+      "timestamp": "2026-12-03T09:26:09.568313Z",
       "command": "00C0000017",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -7991,7 +7983,7 @@
     },
     {
       "sequence": 165,
-      "timestamp": "2026-12-03T09:17:47.271393Z",
+      "timestamp": "2026-12-03T09:26:09.568344Z",
       "command": "00B0000001",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -8002,29 +7994,29 @@
     },
     {
       "sequence": 166,
-      "timestamp": "2026-12-03T09:17:47.271424Z",
+      "timestamp": "2026-12-03T09:26:09.568365Z",
       "command": "00A40004026FF8",
       "response": "",
       "status_word": "6A82",
       "status_meaning": "File not found or application not found",
-      "elapsed_ms": 0.002,
+      "elapsed_ms": 0.001,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 167,
-      "timestamp": "2026-12-03T09:17:47.271442Z",
+      "timestamp": "2026-12-03T09:26:09.568382Z",
       "command": "00A40004023F00",
       "response": "",
       "status_word": "612C",
       "status_meaning": "More data available: 44 bytes (GET RESPONSE required)",
-      "elapsed_ms": 0.002,
+      "elapsed_ms": 0.001,
       "policy": "Read-oriented command accepted by the read-only APDU policy.",
       "note": null
     },
     {
       "sequence": 168,
-      "timestamp": "2026-12-03T09:17:47.271454Z",
+      "timestamp": "2026-12-03T09:26:09.568392Z",
       "command": "00C000002C",
       "response": "<redacted by default: ********************************>",
       "status_word": "9000",
@@ -8068,7 +8060,7 @@
     },
     "isim": {
       "domain": "ims.mnc008.mcc432.3gppnetwork.org",
-      "pcscf_configured": true,
+      "pcscf_configured": false,
       "readable_files": 3
     },
     "file_status_counts": {

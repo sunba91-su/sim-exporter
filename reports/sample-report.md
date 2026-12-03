@@ -1,7 +1,7 @@
 # SIM Card Analyzer Report
 
 - Schema: `sca.report/v1`
-- Generated: `2026-12-03T09:17:47.084407+00:00`
+- Generated: `2026-12-03T09:26:09.389686+00:00`
 - Application version: `0.1.0`
 - Read-only: `True`
 - Offline: `True`
@@ -61,7 +61,7 @@
 | USIM/EF.EHPLMNPI | `6FDB` | readable | 1 |  | no_preference |
 | ISIM/EF.IST | `6F07` | readable | 1 |  | name='ISIM Service Table' raw='01' standard='3GPP TS 31.103' entries=[ServiceEntry(number=1, name='P-CSCF address', available=True, enabled=None, reserved=False, unknown=False, description='P-CSCF address', standard='3GPP TS 31.103'), ServiceEntry(number=2, name='Generic Bootstrapping Architecture (GBA)', available=False, enabled=None, reserved=False, unknown=False, description='Generic Bootstrapping Architecture (GBA)', standard='3GPP TS 31.103'), ServiceEntry(number=3, name='HTTP Digest', available=False, enabled=None, reserved=False, unknown=False, description='HTTP Digest', standard='3GPP TS 31.103'), ServiceEntry(number=4, name='GBA-based Local Key Establishment Mechanism', available=False, enabled=None, reserved=False, unknown=False, description='GBA-based Local Key Establishment Mechanism', standard='3GPP TS 31.103'), ServiceEntry(number=5, name='Support of P-CSCF discovery for IMS Local Break Out', available=False, enabled=None, reserved=False, unknown=False, description='Support of P-CSCF discovery for IMS Local Break Out', standard='3GPP TS 31.103'), ServiceEntry(number=6, name='Short Message Storage (SMS)', available=False, enabled=None, reserved=False, unknown=False, description='Short Message Storage (SMS)', standard='3GPP TS 31.103'), ServiceEntry(number=7, name='Short Message Status Reports (SMSR)', available=False, enabled=None, reserved=False, unknown=False, description='Short Message Status Reports (SMSR)', standard='3GPP TS 31.103'), ServiceEntry(number=8, name='Support for SM-over-IP including data download via SMS-PP as defined in TS 31.111 [31]', available=False, enabled=None, reserved=False, unknown=False, description='Support for SM-over-IP including data download via SMS-PP as defined in TS 31.111 [31]', standard='3GPP TS 31.103')] enabled_count=0 available_count=1 warnings=[] |
 | ISIM/EF.DOMAIN | `6F03` | readable | 35 |  | ims.mnc008.mcc432.3gppnetwork.org |
-| ISIM/EF.P-CSCF | `6F09` | readable | 1 |  | [{'tag': 'FF', 'length': 1, 'value': 'FF', 'truncated': True, 'children': []}] |
+| ISIM/EF.P-CSCF | `6F09` | readable | 1 |  | [] |
 | ISIM/EF.IMSConfigData | `6FF8` | not_found |  |  |  |
 
 ## Network
@@ -118,18 +118,18 @@
 
 | # | Command | Status | Time (ms) | Response |
 |---|---|---|---|---|
-| 1 | `00A40004023F00` | `612C` | 0.007 |  |
-| 2 | `00C000002C` | `9000` | 0.004 | <redacted by default: ********************************> |
+| 1 | `00A40004023F00` | `612C` | 0.006 |  |
+| 2 | `00C000002C` | `9000` | 0.003 | <redacted by default: ********************************> |
 | 3 | `00A40004023F00` | `612C` | 0.004 |  |
-| 4 | `00C000002C` | `9000` | 0.001 | <redacted by default: ********************************> |
+| 4 | `00C000002C` | `9000` | 0.002 | <redacted by default: ********************************> |
 | 5 | `00A40004022F00` | `6116` | 0.002 |  |
 | 6 | `00C0000016` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 7 | `00B2010400` | `9000` | 0.003 | <redacted by default: ********************************> |
-| 8 | `00B2020400` | `9000` | 0.002 | <redacted by default: ********************************> |
+| 8 | `00B2020400` | `9000` | 0.003 | <redacted by default: ********************************> |
 | 9 | `00B2030400` | `9000` | 0.002 | <redacted by default: ********************************> |
-| 10 | `00A4040010A0000000871002FFFFFFFF8907090000` | `6113` | 0.004 |  |
+| 10 | `00A4040010A0000000871002FFFFFFFF8907090000` | `6113` | 0.003 |  |
 | 11 | `00C0000013` | `9000` | 0.001 | <redacted by default: ********************************> |
-| 12 | `00A4040010A0000000871004FFFFFFFF8907090000` | `6113` | 0.003 |  |
+| 12 | `00A4040010A0000000871004FFFFFFFF8907090000` | `6113` | 0.004 |  |
 | 13 | `00C0000013` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 14 | `00A4040008A000000003000000` | `6100` | 0.002 |  |
 | 15 | `00C0000000` | `9000` | 0.001 |  |
@@ -152,7 +152,7 @@
 | 32 | `00A40004026F46` | `6117` | 0.001 |  |
 | 33 | `00C0000017` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 34 | `00B0000011` | `9000` | 0.003 | <redacted by default: ********************************> |
-| 35 | `00A40004026FAD` | `6117` | 0.002 |  |
+| 35 | `00A40004026FAD` | `6117` | 0.003 |  |
 | 36 | `00C0000017` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 37 | `00B0000004` | `9000` | 0.002 | <redacted by default: ********************************> |
 | 38 | `00A40004026F05` | `6117` | 0.002 |  |
@@ -177,7 +177,7 @@
 | 57 | `00B2090430` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 58 | `00B20A0430` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 59 | `00A40004026FC6` | `6116` | 0.002 |  |
-| 60 | `00C0000016` | `9000` | 0.002 | <redacted by default: ********************************> |
+| 60 | `00C0000016` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 61 | `00B2010408` | `9000` | 0.002 | <redacted by default: ********************************> |
 | 62 | `00B2020408` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 63 | `00B2030408` | `9000` | 0.001 | <redacted by default: ********************************> |
@@ -191,7 +191,7 @@
 | 71 | `00A40004026FCD` | `6117` | 0.002 |  |
 | 72 | `00C0000017` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 73 | `00B000001B` | `9000` | 0.002 | <redacted by default: ********************************> |
-| 74 | `00A40004026F60` | `6116` | 0.003 |  |
+| 74 | `00A40004026F60` | `6116` | 0.002 |  |
 | 75 | `00C0000016` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 76 | `00B2010405` | `9000` | 0.002 | <redacted by default: ********************************> |
 | 77 | `00B2020405` | `9000` | 0.002 | <redacted by default: ********************************> |
@@ -215,7 +215,7 @@
 | 95 | `00B2140405` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 96 | `00A40004026F61` | `6116` | 0.002 |  |
 | 97 | `00C0000016` | `9000` | 0.001 | <redacted by default: ********************************> |
-| 98 | `00B2010405` | `9000` | 0.001 | <redacted by default: ********************************> |
+| 98 | `00B2010405` | `9000` | 0.002 | <redacted by default: ********************************> |
 | 99 | `00B2020405` | `9000` | 0.001 | <redacted by default: ********************************> |
 | 100 | `00B2030405` | `9000` | 0.001 | <redacted by default: ********************************> |
 
