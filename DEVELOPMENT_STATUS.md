@@ -50,7 +50,7 @@ $ .venv/bin/python -m build --wheel
 Successfully built sim_card_analyzer-0.1.0-py3-none-any.whl
 ```
 
-Wheel contents verified: 71 entries, including all six data JSON files and the installable
+Wheel contents verified: 74 entries, including all six data JSON files and the installable
 mock backend.
 
 ## Live hardware verification
