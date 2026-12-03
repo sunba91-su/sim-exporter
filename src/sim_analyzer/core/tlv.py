@@ -85,7 +85,24 @@ def parse_tlv(data: bytes | bytearray, *, strict: bool = False, _depth: int = 0)
         raise MalformedDataError("BER-TLV nesting exceeds 16 levels")
     while offset < len(raw_data):
         start = offset
-        tag, tag_bytes, offset = _read_tag(raw_data, offset)
+        try:
+            tag, tag_bytes, offset = _read_tag(raw_data, offset)
+        except MalformedDataError as exc:
+            if strict:
+                raise
+            remainder = raw_data[start:]
+            tlvs.append(
+                Tlv(
+                    tag=0xFF,
+                    tag_bytes=remainder[:1],
+                    length=len(remainder),
+                    value=remainder,
+                    raw=remainder,
+                    truncated=True,
+                    warning=str(exc),
+                )
+            )
+            break
         length, offset, indefinite, length_warning = _read_length(raw_data, offset, strict=strict)
         if indefinite:
             value = raw_data[offset:]

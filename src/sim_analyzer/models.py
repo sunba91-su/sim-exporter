@@ -221,6 +221,7 @@ class ServiceEntry(Model):
 class ServiceTable(Model):
     name: str
     raw: str
+    standard: str | None = None
     entries: list[ServiceEntry] = Field(default_factory=list)
     enabled_count: int = 0
     available_count: int = 0
