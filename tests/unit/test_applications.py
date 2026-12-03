@@ -29,6 +29,8 @@ def test_complete_analysis_snapshot() -> None:
     assert report.card.uicc_characteristics == "71"
     assert report.card.lifecycle == "operational_activated"
     assert report.card.applications_count >= 3
+    assert report.card.apdu_class == "00"
+    assert report.card.select_control == "0004"
     assert {app.aid for app in report.applications if app.aid} >= {USIM_AID, ISIM_AID}
     assert report.apdu_log
     assert all(entry.policy for entry in report.apdu_log)

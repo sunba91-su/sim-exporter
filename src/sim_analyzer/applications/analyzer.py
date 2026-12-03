@@ -63,13 +63,21 @@ class CardAnalyzer:
             lifecycle=getattr(mf_fcp, "lifecycle", None),
             uicc_characteristics=getattr(mf_fcp, "uicc_characteristics", None),
             available_memory=getattr(mf_fcp, "available_memory", None),
-            apdu_class="00",
-            select_control="0004",
+            mf_fid=getattr(mf_fcp, "file_id", None) or "3F00",
         )
 
         self._emit(progress, "applications", "Discovering EF.DIR applications")
         applications = discover_applications(self.session)
         card.applications_count = len(applications)
+        select_commands = [
+            entry.command
+            for entry in self.session.apdu_log
+            if entry.command.startswith("00A4") or entry.command[2:4] == "A4"
+        ]
+        if select_commands:
+            first_select = select_commands[0]
+            card.apdu_class = first_select[:2]
+            card.select_control = first_select[4:8]
         self._emit(progress, "filesystem", "Scanning allowlisted public files")
         files = FilesystemBrowser(self.session, max_files=self.config.max_files).scan(applications)
         self._emit(progress, "network", "Correlating PLMN, PNN, and OPL records")
