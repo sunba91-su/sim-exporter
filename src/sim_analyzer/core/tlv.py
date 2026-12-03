@@ -153,9 +153,15 @@ def find_tlv(tlvs: list[Tlv], tag: int, *, recursive: bool = True) -> Tlv | None
         if tlv.tag == tag:
             return tlv
         if recursive:
-            nested = find_tlv(tlv.children, tag, recursive=True) if tlv.children else None
-            if nested is not None:
-                return nested
+            if not tlv.children and tlv.value and tlv.tag & 0x20:
+                try:
+                    tlv.children = parse_tlv(tlv.value, strict=False)
+                except MalformedDataError:
+                    tlv.children = []
+            if tlv.children:
+                nested = find_tlv(tlv.children, tag, recursive=True)
+                if nested is not None:
+                    return nested
     return None
 
 

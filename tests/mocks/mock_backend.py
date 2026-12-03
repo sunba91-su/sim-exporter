@@ -144,16 +144,16 @@ class MockCardBackend:
             fcp=_fcp(0x2FE2, size=10),
         )
         dir_records = [
-            b"\x61\x10\x4F\x0A" + bytes.fromhex(USIM_AID),
-            b"\x61\x10\x4F\x0A" + bytes.fromhex(ISIM_AID),
+            b"\x61" + bytes([len(bytes.fromhex(aid)) + 2]) + b"\x4F\x10" + bytes.fromhex(aid)
+            for aid in (USIM_AID, ISIM_AID, ISD_AID)
         ]
         ef_dir = MockFile(
             0x2F00,
             "EF.DIR",
             records=dir_records,
-            record_length=18,
+            record_length=20,
             structure="linear_fixed",
-            fcp=_fcp(0x2F00, structure="linear_fixed", record_length=18, record_count=2),
+            fcp=_fcp(0x2F00, structure="linear_fixed", record_length=20, record_count=3),
         )
         usim = {
             0xFF00: MockFile(0xFF00, "ADF.USIM", structure="df", fcp=_fcp(0xFF00, structure="df")),
