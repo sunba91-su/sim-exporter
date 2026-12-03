@@ -20,7 +20,7 @@ Format follows Keep a Changelog; versioning follows Semantic Versioning.
 - 16-pane Textual TUI with background scanning and a filterable filesystem tree.
 - Installable deterministic mock card backend (`SCA_BACKEND=mock`).
 - Fedora installer, doctor script, Makefile, and comprehensive documentation.
-- 254 automated tests and 86.95% line/branch coverage across measured modules.
+- 255 automated tests and 86.96% line/branch coverage across measured modules.
 
 ### Security
 

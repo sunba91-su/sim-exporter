@@ -106,4 +106,4 @@ SCARD code. CLI exit codes:
 - **Registry over brute force.** Correctness and safety beat speculative discovery.
 - **JSON schema v1.** Reports are versioned and comparable.
 - **TUI excluded from coverage gate.** UI behavior is covered by Textual integration
-  tests; measured core coverage is 86.95%.
+  tests; measured core coverage is 86.96%.

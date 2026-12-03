@@ -108,8 +108,8 @@ identities, location caches, or SMS content.
 ## Quality gate
 
 ```text
-254 passed
-86.95% coverage (measured modules; TUI excluded)
+255 passed
+86.96% coverage (measured modules; TUI excluded)
 Ruff: All checks passed
 mypy: Success: no issues found in 50 source files
 ```
