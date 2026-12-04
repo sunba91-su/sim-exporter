@@ -1,0 +1,9 @@
+{
+  "202": {"name": "Greece", "networks": {"01": "Cosmote", "05": "Vodafone", "10": "Wind"}},
+  "204": {"name": "Netherlands", "networks": {"08": "KPN"}},
+  "208": {"name": "France", "networks": {"01": "Orange", "10": "SFR", "15": "Free Mobile", "20": "Bouygues"}},
+  "234": {"name": "United Kingdom", "networks": {"10": "O2", "15": "Vodafone", "20": "3", "30": "EE"}},
+  "262": {"name": "Germany", "networks": {"01": "Telekom", "02": "Vodafone", "03": "O2"}},
+  "310": {"name": "United States", "networks": {"260": "T-Mobile", "410": "AT&T"}},
+  "432": {"name": "Iran", "networks": {"11": "MCI", "20": "Irancell", "35": "Shatel Mobile"}}
+}

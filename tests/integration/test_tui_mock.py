@@ -1,0 +1,157 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from textual.widgets import ContentSwitcher, Input
+
+from sim_analyzer.config import AppConfig
+from sim_analyzer.testing.mock_backend import MockCardBackend
+from sim_analyzer.tui.app import SCAApp
+from sim_analyzer.tui.screens import NAVIGATION, PANES
+from sim_analyzer.tui.screens.filesystem import FileInspectorPane
+
+
+def test_sixteen_navigation_entries_and_panes() -> None:
+    assert len(NAVIGATION) == 16
+    assert len(PANES) == 16
+    ids = [pane_id for pane_id, _ in NAVIGATION]
+    assert ids == [
+        "dashboard",
+        "readers",
+        "card",
+        "atr",
+        "applications",
+        "filesystem",
+        "inspector",
+        "network",
+        "usim",
+        "isim",
+        "security",
+        "apdu",
+        "diagnostics",
+        "reports",
+        "settings",
+        "about",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_app_mounts_and_keyboard_navigation() -> None:
+    app = SCAApp(AppConfig(), backend=MockCardBackend(), auto_scan=False)
+    async with app.run_test(size=(140, 45)) as pilot:
+        switcher = app.query_one("#content", ContentSwitcher)
+        assert switcher.current == "dashboard"
+        assert app.query_one("#sidebar")
+        await pilot.press("f3")
+        assert switcher.current == "filesystem"
+        await pilot.press("f4")
+        assert switcher.current == "network"
+        await pilot.press("f7")
+        assert switcher.current == "apdu"
+        await pilot.press("f2")
+        assert switcher.current == "dashboard"
+        await pilot.press("f1")
+        assert switcher.current == "about"
+
+
+@pytest.mark.asyncio
+async def test_background_scan_populates_views() -> None:
+    app = SCAApp(AppConfig(), backend=MockCardBackend(), auto_scan=True)
+    async with app.run_test(size=(140, 45)) as pilot:
+        await pilot.press("f2")
+        for _ in range(100):
+            if app.report is not None:
+                break
+            await pilot.pause(0.05)
+        assert app.report is not None
+        assert app.display_report is not None
+        assert app.display_report.redacted is True
+        assert app.readers
+        assert app.doctor is not None
+        assert len(app.display_report.files) > 10
+        await pilot.press("f3")
+        assert app.query_one("#content", ContentSwitcher).current == "filesystem"
+        await pilot.press("f7")
+        assert app.query_one("#content", ContentSwitcher).current == "apdu"
+
+
+@pytest.mark.asyncio
+async def test_card_failure_does_not_freeze_ui() -> None:
+    app = SCAApp(AppConfig(), backend=MockCardBackend(readers=[]), auto_scan=True)
+    async with app.run_test(size=(120, 40)) as pilot:
+        for _ in range(100):
+            if app.last_error is not None:
+                break
+            await pilot.pause(0.05)
+        assert app.last_error is not None
+        await pilot.press("f2")
+        assert app.query_one("#content", ContentSwitcher).current == "dashboard"
+        await pilot.press("f3")
+        assert app.query_one("#content", ContentSwitcher).current == "filesystem"
+
+
+@pytest.mark.asyncio
+async def test_filesystem_filter_and_selection() -> None:
+    app = SCAApp(AppConfig(), backend=MockCardBackend(), auto_scan=True)
+    async with app.run_test(size=(160, 50)) as pilot:
+        for _ in range(100):
+            if app.report is not None:
+                break
+            await pilot.pause(0.05)
+        await pilot.press("f3")
+        filter_input = app.query_one("#file-filter", Input)
+        filter_input.value = "EF.SPN"
+        await pilot.pause(0.1)
+        tree = app.query_one("#fs-tree")
+        assert tree.root.children
+        labels = [
+            str(child.label)
+            for group in tree.root.children
+            for child in group.children
+        ]
+        assert any("EF.SPN" in label for label in labels)
+        assert not any("EF.UST" in label for label in labels)
+
+
+@pytest.mark.asyncio
+async def test_failed_rescan_clears_stale_snapshot() -> None:
+    backend = MockCardBackend()
+    app = SCAApp(AppConfig(), backend=backend, auto_scan=True)
+    async with app.run_test(size=(140, 45)) as pilot:
+        for _ in range(100):
+            if app.report is not None:
+                break
+            await pilot.pause(0.05)
+        assert app.report is not None
+        app.set_selected_file(next(entry for entry in app.display_report.files if entry.readable))
+        assert app.selected_file is not None
+
+        backend.present = False
+        app.last_error = None
+        app.start_scan()
+        for _ in range(100):
+            if app.last_error is not None:
+                break
+            await pilot.pause(0.05)
+        assert app.last_error is not None
+        assert app.report is None
+        assert app.display_report is None
+        assert app.selected_file is None
+        assert app.query_one(FileInspectorPane).entry is None
+
+
+@pytest.mark.asyncio
+async def test_export_from_reports_pane(tmp_path: Path) -> None:
+    app = SCAApp(AppConfig(report_dir=str(tmp_path)), backend=MockCardBackend(), auto_scan=True)
+    async with app.run_test(size=(140, 45)) as pilot:
+        for _ in range(100):
+            if app.report is not None:
+                break
+            await pilot.pause(0.05)
+        app.export_report("json", str(tmp_path))
+        for _ in range(100):
+            if list(tmp_path.glob("*.json")):
+                break
+            await pilot.pause(0.05)
+        assert list(tmp_path.glob("*.json"))

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Local artifacts
+reports/*.json
+reports/*.csv
+reports/*.md
+reports/*.html
+!reports/.gitkeep
+!reports/sample-report.md
+!reports/sample-report.json
+*.log
+
+# Superpowers scratch
+.superpowers/

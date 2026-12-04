@@ -1,0 +1,267 @@
+from __future__ import annotations
+
+import contextlib
+import os
+from datetime import datetime
+from pathlib import Path
+from typing import Any, ClassVar
+
+from rich.panel import Panel
+from rich.text import Text
+from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.containers import Horizontal
+from textual.widgets import ContentSwitcher, Footer, Header, Label, ListItem, ListView, Static
+
+from sim_analyzer.applications.analyzer import CardAnalyzer
+from sim_analyzer.config import AppConfig
+from sim_analyzer.core.backend import PcscBackend
+from sim_analyzer.core.card_session import CardSession
+from sim_analyzer.doctor import DoctorReport, run_doctor
+from sim_analyzer.exporters.base import export_report
+from sim_analyzer.models import AnalysisReport, FileEntry
+from sim_analyzer.security.redaction import Redactor
+from sim_analyzer.tui.screens import (
+    NAVIGATION,
+    PANES,
+    DashboardPane,
+    FileInspectorPane,
+)
+
+
+class SCAApp(App[None]):
+    """Interactive, non-blocking SIM card analysis console."""
+
+    CSS_PATH = "styles.tcss"
+    TITLE = "SIM Card Analyzer"
+    SUB_TITLE = "Read-only UICC inspection"
+    BINDINGS: ClassVar[list[Binding]] = [
+        Binding("f1", "show_help", "Help"),
+        Binding("f2", "dashboard", "Dashboard"),
+        Binding("f3", "filesystem", "Filesystem"),
+        Binding("f4", "network", "Network"),
+        Binding("f5", "refresh", "Refresh"),
+        Binding("f6", "services", "Services"),
+        Binding("f7", "apdu", "APDU"),
+        Binding("f8", "export", "Export"),
+        Binding("ctrl+q", "quit_app", "Quit"),
+    ]
+
+    def __init__(
+        self,
+        config: AppConfig | None = None,
+        *,
+        backend: Any = None,
+        auto_scan: bool = True,
+    ) -> None:
+        super().__init__()
+        self.config = config or AppConfig()
+        self.backend = backend
+        self.auto_scan = auto_scan
+        self.report: AnalysisReport | None = None
+        self.display_report: AnalysisReport | None = None
+        self.readers: list[Any] = []
+        self.doctor: DoctorReport | None = None
+        self.scanning = False
+        self.last_error: str | None = None
+        self.selected_file: FileEntry | None = None
+
+    def compose(self) -> ComposeResult:
+        yield Header(show_clock=True)
+        with Horizontal(id="shell"):
+            yield ListView(
+                *[
+                    ListItem(Label(f"{index + 1:02d}  {label}"), id=pane_id)
+                    for index, (pane_id, label) in enumerate(NAVIGATION)
+                ],
+                id="sidebar",
+            )
+            with ContentSwitcher(initial="dashboard", id="content"):
+                for pane_factory in PANES:
+                    yield pane_factory()
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.theme = "textual-dark"
+        if self.auto_scan:
+            self.call_after_refresh(self.start_scan)
+
+    def on_list_view_selected(self, event: ListView.Selected) -> None:
+        if event.item.id:
+            self.show_pane(event.item.id)
+
+    def show_pane(self, pane_id: str) -> None:
+        try:
+            switcher = self.query_one("#content", ContentSwitcher)
+            switcher.current = pane_id
+            for index, (known_id, _label) in enumerate(NAVIGATION):
+                if known_id == pane_id:
+                    sidebar = self.query_one("#sidebar", ListView)
+                    if sidebar.index != index:
+                        sidebar.index = index
+                    break
+        except Exception:
+            pass
+
+    def start_scan(self) -> None:
+        if self.scanning:
+            return
+        self.scanning = True
+        self.last_error = None
+        self.notify("Scanning card in a background worker…", timeout=3)
+        self.run_worker(
+            self._scan_worker,
+            thread=True,
+            exclusive=True,
+            group="scan",
+            exit_on_error=False,
+        )
+
+    def _make_backend(self) -> Any:
+        if self.backend is not None:
+            return self.backend
+        if os.environ.get("SCA_BACKEND", "").lower() in {"mock", "demo", "1"}:
+            from sim_analyzer.testing.mock_backend import MockCardBackend
+
+            self.backend = MockCardBackend()
+            return self.backend
+        self.backend = PcscBackend()
+        return self.backend
+
+    def _scan_worker(self) -> Any:
+        try:
+            backend = self._make_backend()
+            session = CardSession(backend, self.config)
+            session.connect()
+            try:
+                report = CardAnalyzer(session, self.config).analyze()
+                readers = session.list_readers()
+            finally:
+                session.disconnect()
+            try:
+                doctor = run_doctor(backend, self.config)
+            except Exception:
+                doctor = None
+            result: Any = (report, readers, doctor)
+        except BaseException as exc:  # worker boundary must not kill the UI
+            result = exc
+        self.call_from_thread(self._handle_scan_result, result)
+        return result
+
+    def _handle_scan_result(self, payload: Any) -> None:
+        self.scanning = False
+        if isinstance(payload, BaseException):
+            self.last_error = f"{type(payload).__name__}: {payload}"
+            self.notify(self.last_error, severity="error", timeout=8)
+            self.report = None
+            self.display_report = None
+            self.readers = []
+            self.doctor = None
+            self.selected_file = None
+            self._clear_views()
+            dashboard = self.query_one(DashboardPane)
+            dashboard.update(
+                Panel(
+                    Text(f"Card scan failed\n\n{self.last_error}", style="red"),
+                    title="SIM Card Analyzer",
+                    border_style="red",
+                )
+            )
+            return
+        report, readers, doctor = payload
+        self.report = report
+        self.display_report = Redactor(redact=self.config.redact).redact_report(report)
+        self.readers = readers
+        self.doctor = doctor
+        if self.selected_file is not None:
+            current = next(
+                (
+                    entry
+                    for entry in self.display_report.files
+                    if entry.path == self.selected_file.path
+                    and entry.fid == self.selected_file.fid
+                ),
+                None,
+            )
+            self.selected_file = current
+        self.refresh_views()
+        self.notify(
+            f"Loaded {len(report.applications)} applications and {len(report.files)} files",
+            severity="information",
+            timeout=4,
+        )
+
+    def refresh_views(self) -> None:
+        if self.display_report is None:
+            return
+        for pane in self.query(".report-pane"):
+            updater = getattr(pane, "update_report", None)
+            if updater is not None:
+                updater(self.display_report, readers=self.readers, doctor=self.doctor)
+
+    def _clear_views(self) -> None:
+        for pane in self.query(".report-pane"):
+            clearer = getattr(pane, "clear_content", None)
+            if clearer is not None:
+                clearer()
+        inspector = self.query_one(FileInspectorPane)
+        inspector.entry = None
+
+    def set_selected_file(self, entry: FileEntry) -> None:
+        self.selected_file = entry
+        inspector = self.query_one(FileInspectorPane)
+        inspector.show_entry(entry)
+
+    def export_report(self, fmt: str, directory: str) -> None:
+        if self.report is None:
+            self.notify("No report is available yet. Press F5 to scan.", severity="warning")
+            return
+        report = self.report
+        redact = self.config.redact
+
+        def work() -> None:
+            extension = {"json": "json", "markdown": "md", "csv": "csv", "html": "html"}[fmt]
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            path = Path(directory).expanduser() / f"sca-{stamp}.{extension}"
+            try:
+                written = export_report(report, fmt, path, redact=redact)
+                self.call_from_thread(self._export_done, str(written), fmt)
+            except Exception as exc:
+                self.call_from_thread(self._export_failed, str(exc))
+
+        self.run_worker(work, thread=True, group="export", exclusive=True)
+
+    def _export_done(self, path: str, fmt: str) -> None:
+        self.notify(f"{fmt.upper()} report written to {path}", timeout=6)
+        with contextlib.suppress(Exception):
+            self.query_one("#report-status", Static).update(f"Wrote {path}")
+
+    def _export_failed(self, message: str) -> None:
+        self.notify(f"Export failed: {message}", severity="error", timeout=8)
+
+    def action_show_help(self) -> None:
+        self.show_pane("about")
+
+    def action_dashboard(self) -> None:
+        self.show_pane("dashboard")
+
+    def action_filesystem(self) -> None:
+        self.show_pane("filesystem")
+
+    def action_network(self) -> None:
+        self.show_pane("network")
+
+    def action_refresh(self) -> None:
+        self.start_scan()
+
+    def action_services(self) -> None:
+        self.show_pane("usim")
+
+    def action_apdu(self) -> None:
+        self.show_pane("apdu")
+
+    def action_export(self) -> None:
+        self.export_report("markdown", self.config.report_dir)
+
+    def action_quit_app(self) -> None:
+        self.exit()

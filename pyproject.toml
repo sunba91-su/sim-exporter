@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sim-card-analyzer"
+version = "0.1.0"
+description = "Read-only, offline-first SIM/USIM/UICC analyzer with CLI and TUI"
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+authors = [{ name = "SIM Card Analyzer contributors" }]
+keywords = ["SIM", "USIM", "UICC", "PC/SC", "smartcard", "APDU"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: System :: Hardware",
+]
+dependencies = [
+  "pyscard>=2.2.2",
+  "pydantic>=2.11",
+  "typer>=0.15",
+  "rich>=13.9",
+  "textual>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=6.0",
+  "ruff>=0.9",
+  "mypy>=1.14",
+  "build>=1.2",
+]
+
+[project.scripts]
+sca = "sim_analyzer.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sim_analyzer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"
+markers = [
+  "hardware: requires a physical PC/SC reader and card (opt-in)",
+]
+filterwarnings = [
+  "error",
+]
+
+[tool.coverage.run]
+source = ["sim_analyzer"]
+branch = true
+omit = ["src/sim_analyzer/tui/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 85
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501", "SIM108"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unused_ignores = true
+plugins = []
+exclude = ["src/sim_analyzer/tui/"]
+
+[[tool.mypy.overrides]]
+module = ["smartcard", "smartcard.*"]
+ignore_missing_imports = true
