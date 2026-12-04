@@ -126,7 +126,8 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 - CLI: `.venv/bin/sca`
 - TUI: `.venv/bin/sca tui`
 - Mock: `sim_analyzer.testing.mock_backend`
-- Fedora installer: `scripts/install-fedora.sh`
+- Complete setup: `setup.sh`
+- Fedora compatibility alias: `scripts/install-fedora.sh`
 - Doctor helper: `scripts/doctor.sh`
 - Tests: `tests/`
 - Coverage: `htmlcov/`, `coverage.xml` (generated, ignored by git)

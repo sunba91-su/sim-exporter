@@ -19,7 +19,9 @@ Format follows Keep a Changelog; versioning follows Semantic Versioning.
 - Typer CLI with all requested commands, machine-readable JSON, and typed exit codes.
 - 16-pane Textual TUI with background scanning and a filterable filesystem tree.
 - Installable deterministic mock card backend (`SCA_BACKEND=mock`).
-- Fedora installer, doctor script, Makefile, and comprehensive documentation.
+- Consolidated `setup.sh` for complete Fedora/Python setup, diagnostics, tests, lint,
+  type checking, and wheel build.
+- Legacy Fedora installer alias, doctor script, Makefile, and comprehensive documentation.
 - 274 automated tests and 86.90% line/branch coverage across measured modules.
 
 ### Security

@@ -1,7 +1,10 @@
 PYTHON ?= .venv/bin/python
 SCA ?= .venv/bin/sca
 
-.PHONY: install test coverage lint typecheck check doctor tui report clean
+.PHONY: setup install test coverage lint typecheck check doctor tui report clean
+
+setup:
+	./setup.sh
 
 install:
 	python3 -m venv --system-site-packages .venv

@@ -49,24 +49,27 @@ The runtime dependencies are:
 
 Python 3.14 compatibility was validated for all of these versions.
 
-## Fedora installer
+## One-command setup
 
 ```bash
-./scripts/install-fedora.sh
+./setup.sh
 ```
 
 The script:
 
-1. Detects Fedora and Python.
-2. Checks required RPMs.
-3. Asks before installing missing packages.
+1. Detects Fedora and Python ≥ 3.14.
+2. Checks required RPMs including PC/SC headers, compiler, and SWIG.
+3. Asks before installing missing packages (or use `--yes`).
 4. Creates `.venv` with system site packages.
-5. Installs the project editable.
-6. Runs `sca doctor`.
-7. Runs the test suite, Ruff, and mypy.
-8. Prints CLI/TUI entry points.
+5. Installs runtime and development dependencies.
+6. Verifies PySCard, Pydantic, Typer, Rich, Textual, and pytest imports.
+7. Runs `sca version` and `sca doctor` (hardware sharing errors are non-fatal).
+8. Runs the full test suite, Ruff, and mypy.
+9. Builds `dist/sim_card_analyzer-0.1.0-py3-none-any.whl`.
+10. Prints CLI/TUI/demo entry points.
 
-Use `./scripts/install-fedora.sh --yes` for unattended dependency installation.
+Options: `--yes`, `--skip-system`, `--skip-tests`, `--skip-build`, `--help`.
+`scripts/install-fedora.sh` is a compatibility alias.
 
 ## Verify
 

@@ -32,20 +32,35 @@ This is documented in [`docs/hardware.md`](docs/hardware.md).
 
 ## Install
 
+One command installs/checks the complete Fedora and Python environment, creates the
+virtual environment, installs runtime and development dependencies, runs diagnostics,
+tests, lint, type checking, and builds a wheel:
+
 ```bash
-cd /path/to/sim-exporter
+./setup.sh
+```
+
+Useful variants:
+
+```bash
+./setup.sh --yes          # non-interactive Fedora package installation
+./setup.sh --skip-system  # no RPM installation; validate local system packages
+./setup.sh --skip-tests   # install only
+./setup.sh --skip-build   # skip wheel creation
+./setup.sh --help
+```
+
+`scripts/install-fedora.sh` remains as a backward-compatible alias for `setup.sh`.
+Normal application execution does **not** require root; `setup.sh` uses `sudo` only
+when missing Fedora system packages need to be installed.
+
+Manual Python-only setup:
+
+```bash
 python3 -m venv --system-site-packages .venv
 .venv/bin/python -m pip install -e ".[dev]"
 .venv/bin/sca doctor
 ```
-
-Or run the Fedora installer:
-
-```bash
-./scripts/install-fedora.sh
-```
-
-Normal execution does **not** require root.
 
 ## Quick start
 
