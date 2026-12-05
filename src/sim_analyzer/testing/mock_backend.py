@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 
 from sim_analyzer.config import normalize_protocol
 from sim_analyzer.core.apdu import CommandAPDU, ResponseAPDU
+from sim_analyzer.core.fcp import parse_fcp
 from sim_analyzer.exceptions import (
     CardRemovedError,
     CommunicationError,
@@ -99,6 +100,8 @@ class MockCardBackend:
         connect_error: Exception | None = None,
         transmit_error: Exception | None = None,
         atr: bytes = VERIFIED_ATR,
+        require_adm: bool = False,
+        adm: bytes = b"12345678",
     ) -> None:
         self._readers = (
             readers
@@ -120,6 +123,9 @@ class MockCardBackend:
         self.latency = latency
         self.connect_error = connect_error
         self.transmit_error = transmit_error
+        self.require_adm = require_adm
+        self.adm = adm
+        self.adm_verified = False
         self._atr = atr
         self.connected = False
         self.protocol = "T=0"
@@ -205,7 +211,7 @@ class MockCardBackend:
                 0x6FCD,
                 "EF.SPDI",
                 data=bytes.fromhex("A30B800934F28034F20234F210" + "FF" * 16),
-                fcp=_fcp(0x6FCD, size=27),
+                fcp=_fcp(0x6FCD, size=29),
             ),
             0x6F60: MockFile(
                 0x6F60,
@@ -280,6 +286,7 @@ class MockCardBackend:
             self.protocol = "T=0"
         self.share_mode = mode
         self.last_reset = reset
+        self.adm_verified = False
         self.connected = True
         self._current_app = "MF"
         self._selected = None
@@ -337,6 +344,18 @@ class MockCardBackend:
                 self.active_transmits -= 1
 
     def _route(self, apdu: CommandAPDU) -> ResponseAPDU:
+        if apdu.ins == 0x20:
+            candidate = apdu.data.rstrip(b"\xff")
+            if candidate == self.adm:
+                self.adm_verified = True
+                return ResponseAPDU(b"", 0x90, 0x00)
+            return ResponseAPDU(b"", 0x63, 0xC3)
+        if (
+            self.require_adm
+            and apdu.ins in {0xD6, 0xDC, 0xE0, 0xE4}
+            and not self.adm_verified
+        ):
+            return ResponseAPDU(b"", 0x69, 0x82)
         if apdu.ins == 0xA4:
             return self._select(apdu)
         if apdu.ins == 0xC0:
@@ -352,7 +371,82 @@ class MockCardBackend:
             return self._read_binary(apdu)
         if apdu.ins == 0xB2:
             return self._read_record(apdu)
+        if apdu.ins == 0xD6:
+            return self._update_binary(apdu)
+        if apdu.ins == 0xDC:
+            return self._update_record(apdu)
+        if apdu.ins == 0xE0:
+            return self._create_file(apdu)
+        if apdu.ins == 0xE4:
+            return self._delete_file(apdu)
         return ResponseAPDU(b"", 0x6D, 0x00)
+
+    def _update_binary(self, apdu: CommandAPDU) -> ResponseAPDU:
+        if self._selected is None or self._selected.data is None:
+            return ResponseAPDU(b"", 0x69, 0x85)
+        offset = ((apdu.p1 & 0x7F) << 8) | apdu.p2
+        end = offset + len(apdu.data)
+        if end > len(self._selected.data):
+            return ResponseAPDU(b"", 0x6A, 0x84)
+        self._selected.data = (
+            self._selected.data[:offset] + apdu.data + self._selected.data[end:]
+        )
+        return ResponseAPDU(b"", 0x90, 0x00)
+
+    def _update_record(self, apdu: CommandAPDU) -> ResponseAPDU:
+        if self._selected is None:
+            return ResponseAPDU(b"", 0x69, 0x85)
+        record = apdu.p1
+        if not 1 <= record <= len(self._selected.records):
+            return ResponseAPDU(b"", 0x6A, 0x83)
+        self._selected.records[record - 1] = apdu.data
+        return ResponseAPDU(b"", 0x90, 0x00)
+
+    def _create_file(self, apdu: CommandAPDU) -> ResponseAPDU:
+        try:
+            fcp = parse_fcp(apdu.data)
+            fid = int(fcp.file_id or "0000", 16)
+        except Exception:
+            return ResponseAPDU(b"", 0x6A, 0x80)
+        if fid == 0:
+            return ResponseAPDU(b"", 0x6A, 0x80)
+        current = self.files.setdefault(self._current_app, {})
+        if fid in current:
+            return ResponseAPDU(b"", 0x6A, 0x89)
+        fcp_bytes = apdu.data
+        if fcp.structure == "linear_fixed":
+            count = fcp.record_count or 1
+            length = fcp.record_length or 1
+            records = [b"\xff" * length for _ in range(count)]
+            mock_file = MockFile(
+                fid,
+                f"EF.{fid:04X}",
+                records=records,
+                record_length=length,
+                structure="linear_fixed",
+                fcp=fcp_bytes,
+            )
+        else:
+            size = fcp.size or 0
+            mock_file = MockFile(
+                fid,
+                f"EF.{fid:04X}",
+                data=b"\x00" * size,
+                fcp=fcp_bytes,
+            )
+        current[fid] = mock_file
+        self._selected = mock_file
+        return ResponseAPDU(b"", 0x90, 0x00)
+
+    def _delete_file(self, apdu: CommandAPDU) -> ResponseAPDU:
+        fid = int.from_bytes(apdu.data, "big")
+        current = self.files.get(self._current_app, {})
+        if fid not in current:
+            return ResponseAPDU(b"", 0x6A, 0x82)
+        del current[fid]
+        if self._selected is not None and self._selected.fid == fid:
+            self._selected = None
+        return ResponseAPDU(b"", 0x90, 0x00)
 
     def _select(self, apdu: CommandAPDU) -> ResponseAPDU:
         if apdu.p1 == 0x04:

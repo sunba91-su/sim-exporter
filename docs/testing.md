@@ -12,10 +12,10 @@ make typecheck
 ## Current results
 
 ```text
-309 passed, 1 opt-in hardware test skipped
-87.01% total coverage (measured modules)
+339 passed, 1 opt-in hardware test skipped
+86.54% total coverage (measured modules)
 Ruff: All checks passed
-mypy: Success: no issues found in 52 source files
+mypy: Success: no issues found in 56 source files
 ```
 
 Coverage reports:
@@ -77,6 +77,15 @@ The write path is tested without physical hardware:
 
 Live writes are not part of the opt-in hardware test and require an explicit disposable
 lab UICC; `SCA_HARDWARE=1` alone never enables writes.
+
+## TUI CRUD tests
+
+- Encoder round-trips for every decoded editor.
+- ADM required; wrong ADM sends no write; `63CX` is not retried.
+- Update creates a backup and verifies read-back.
+- Create/delete registry files against the mock.
+- TUI create/update/delete modal flows and cancel.
+- Read-back mismatch is reported as unverified.
 
 ## Hardware tests
 

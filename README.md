@@ -9,10 +9,11 @@ model, every APDU is policy-gated before transmission, and public identifiers ar
 redacted by default.
 
 > **Read-only by default.** Normal analysis never sends a write-class APDU.
-> v0.2.0 adds a deliberately gated raw APDU editor for authorized lab use; it can
+> v0.3.0 adds registry-scoped TUI CRUD with decoded editors, ADM authorization,
+> backups, and read-back verification, plus the guarded raw APDU editor. These can
 > permanently alter or destroy a card. There is still no automatic PIN/ADM recovery,
-> credential retry loop, decoded CRUD implementation, or secret extraction feature.
-> Connections use `SCARD_LEAVE_CARD` by default; active card reset requires `--reset-card`.
+> credential retry loop, or secret extraction feature. Connections use
+> `SCARD_LEAVE_CARD` by default; active card reset requires `--reset-card`.
 
 ## Verified baseline
 
@@ -124,6 +125,28 @@ sca apdu send 00D6000002AABB \
 In the TUI, write-class APDUs open a destructive-operation confirmation modal. Set
 `SCA_ENABLE_WRITES=1` before launching `sca tui`.
 
+## TUI CRUD
+
+Launch with writes enabled:
+
+```bash
+SCA_ENABLE_WRITES=1 sca tui
+```
+
+Filesystem Explorer → select a registry file → **Edit**, **Create**, or **Delete**.
+
+- Edit supports decoded editors for SPN, PNN, OPL, SPDI, PLMN/ACT lists, EHPLMN,
+  UST/EST/IST, LI, and ISIM DOMAIN, with validated raw-hex fallback.
+- Create is available only for `NOT_FOUND` registry entries at their standard FID.
+- Delete is available only for existing registry files.
+- Every mutation requires the ADM secret, exact phrase `I UNDERSTAND THE RISK`, and
+  a confirmation modal.
+- A local backup is written under `reports/backups/` before updates/deletes.
+- Updates are read back and compared; a mismatch is reported as unverified. SCA does
+  not automatically roll back.
+- No arbitrary FIDs, DF/ADF creation, or protected identifier editing.
+- `63CX` aborts without retry; SCA never stores or logs the ADM.
+
 ## Hardware-free demo and CI
 
 A deterministic mock UICC ships in the package:
@@ -158,10 +181,10 @@ identities, location caches, or SMS content.
 ## Quality gate
 
 ```text
-309 passed
-87.01% coverage (measured modules; TUI excluded)
+339 passed
+86.54% coverage (measured modules; TUI excluded)
 Ruff: All checks passed
-mypy: Success: no issues found in 52 source files
+mypy: Success: no issues found in 56 source files
 ```
 
 Run it yourself:

@@ -25,10 +25,13 @@ from sim_analyzer.core.raw_apdu import (
     sanitize_raw_response,
 )
 from sim_analyzer.core.write_authorization import WRITE_CONFIRMATION_PHRASE, WriteAuthorization
+from sim_analyzer.crud.models import CrudRequest, MutationOperation
+from sim_analyzer.crud.service import CrudService
 from sim_analyzer.doctor import DoctorReport, run_doctor
 from sim_analyzer.exceptions import SCAError
 from sim_analyzer.exporters.base import export_report
-from sim_analyzer.models import AnalysisReport, FileEntry
+from sim_analyzer.filesystem.registry import get_definition
+from sim_analyzer.models import AnalysisReport, FileEntry, FileStatus, FileStructure
 from sim_analyzer.security.redaction import Redactor
 from sim_analyzer.tui.screens import (
     NAVIGATION,
@@ -36,6 +39,7 @@ from sim_analyzer.tui.screens import (
     DashboardPane,
     FileInspectorPane,
 )
+from sim_analyzer.tui.screens.crud import CrudScreen
 from sim_analyzer.tui.screens.security_apdu import ApduPane
 from sim_analyzer.tui.screens.write_confirm import WriteConfirmScreen
 
@@ -251,6 +255,130 @@ class SCAApp(App[None]):
 
     def _export_failed(self, message: str) -> None:
         self.notify(f"Export failed: {message}", severity="error", timeout=8)
+
+    def open_crud(self, action: str, entry: FileEntry) -> None:
+        if os.environ.get("SCA_ENABLE_WRITES") != "1":
+            self.notify(
+                "CRUD blocked: set SCA_ENABLE_WRITES=1 and restart the TUI.",
+                severity="warning",
+                timeout=8,
+            )
+            self._set_crud_status("CRUD blocked: SCA_ENABLE_WRITES=1 is not set.")
+            return
+        try:
+            operation = MutationOperation(action)
+        except ValueError:
+            self.notify(f"Unknown CRUD action {action!r}", severity="error")
+            return
+        definition = get_definition(entry.app, entry.name)
+        if definition is None:
+            self.notify(f"{entry.path} is not a registry CRUD target", severity="warning")
+            return
+        if operation == MutationOperation.UPDATE and not entry.readable:
+            self.notify("Select a fully readable file before editing.", severity="warning")
+            return
+        if operation == MutationOperation.CREATE and entry.status != FileStatus.NOT_FOUND:
+            self.notify("Create is available only for a NOT_FOUND registry file.", severity="warning")
+            return
+        if operation == MutationOperation.DELETE and entry.status == FileStatus.NOT_FOUND:
+            self.notify("The selected file is already absent.", severity="warning")
+            return
+        self.push_screen(
+            CrudScreen(operation, definition, entry),
+            lambda request: self._start_crud(request, definition),
+        )
+
+    def _set_crud_status(self, message: str) -> None:
+        with contextlib.suppress(Exception):
+            self.query_one("#file-crud-status", Static).update(message)
+
+    def _start_crud(self, request: CrudRequest | None, definition: Any) -> None:
+        if request is None:
+            self._set_crud_status("CRUD cancelled; no APDU was sent.")
+            return
+        if request.phrase != WRITE_CONFIRMATION_PHRASE:
+            self.notify("CRUD blocked: confirmation phrase mismatch", severity="error")
+            return
+        authorization = WriteAuthorization(
+            enabled=True,
+            phrase=request.phrase,
+            operator_confirmed=True,
+            source="tui",
+        )
+        self._set_crud_status(f"Applying {request.action.value}…")
+        self.run_worker(
+            lambda: self._crud_worker(request, definition, authorization),
+            thread=True,
+            group="crud",
+            exclusive=True,
+            exit_on_error=False,
+        )
+
+    def _crud_worker(
+        self,
+        request: CrudRequest,
+        definition: Any,
+        authorization: WriteAuthorization,
+    ) -> Any:
+        try:
+            with self.io_lock:
+                session = CardSession(self._make_backend(), self.config)
+                session.connect()
+                try:
+                    service = CrudService(
+                        session,
+                        authorization,
+                        backup_dir=Path(self.config.report_dir) / "backups",
+                    )
+                    service.verify_adm(request.adm)
+                    if request.action == MutationOperation.UPDATE:
+                        if request.raw_mode:
+                            raw = bytes.fromhex(
+                                str(request.payload).replace(" ", "").replace("\n", "")
+                            )
+                            if definition.structure in (
+                                FileStructure.LINEAR_FIXED,
+                                FileStructure.CYCLIC,
+                            ):
+                                length = definition.record_length or len(raw)
+                                records = [
+                                    raw[index : index + length]
+                                    for index in range(0, len(raw), length)
+                                ]
+                                result = service.update_file(definition, records=records)
+                            else:
+                                result = service.update_file(definition, data=raw)
+                        else:
+                            result = service.update_decoded(definition, request.payload)
+                    elif request.action == MutationOperation.CREATE:
+                        result = service.create_file(definition)
+                    else:
+                        result = service.delete_file(definition)
+                finally:
+                    session.disconnect()
+            outcome: Any = result
+        except BaseException as exc:
+            outcome = exc
+        self.call_from_thread(self._handle_crud_result, outcome)
+        return outcome
+
+    def _handle_crud_result(self, result: Any) -> None:
+        if isinstance(result, BaseException):
+            self._set_crud_status(f"CRUD failed: {result}")
+            self.notify(f"CRUD failed: {result}", severity="error", timeout=10)
+            return
+        if result.verified:
+            message = f"{result.operation.value.title()} verified: {result.path}"
+            if result.backup_path:
+                message += f" (backup: {result.backup_path})"
+            self.notify(message, timeout=8)
+            self._set_crud_status(message)
+        else:
+            message = f"{result.operation.value.title()} unverified: {result.message}"
+            self.notify(message, severity="warning", timeout=10)
+            self._set_crud_status(message)
+        self.selected_file = None
+        self.start_scan()
 
     def request_raw_apdu(self, raw: str, pane: ApduPane | None = None) -> None:
         try:

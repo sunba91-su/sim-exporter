@@ -7,7 +7,7 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 from textual.containers import Horizontal, Vertical
-from textual.widgets import Input, Static, Tree
+from textual.widgets import Button, Input, Static, Tree
 
 from sim_analyzer.decoders.generic import hexdump
 from sim_analyzer.models import AnalysisReport, FileEntry
@@ -28,6 +28,11 @@ class FilesystemPane(Vertical):
             yield Tree("UICC Filesystem", id="fs-tree")
             with Vertical(id="file-detail"):
                 yield Static("Select a file to inspect it.", id="file-meta")
+                with Horizontal(id="crud-actions"):
+                    yield Button("Edit", id="crud-edit")
+                    yield Button("Create", id="crud-create")
+                    yield Button("Delete", id="crud-delete", variant="error")
+                yield Static("", id="file-crud-status")
                 yield Static("", id="file-data")
 
     def update_report(self, report: AnalysisReport, **kwargs: object) -> None:
@@ -81,9 +86,26 @@ class FilesystemPane(Vertical):
         if self._selected is not None:
             self._show_entry(self._selected)
 
+    def show_crud_status(self, message: str) -> None:
+        with contextlib.suppress(Exception):
+            self.query_one("#file-crud-status", Static).update(message)
+
     def on_input_changed(self, event: Input.Changed) -> None:
         if event.input.id == "file-filter":
             self._rebuild()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id not in {"crud-edit", "crud-create", "crud-delete"}:
+            return
+        if self._selected is None:
+            self.query_one("#file-crud-status", Static).update("Select a file first.")
+            return
+        action = event.button.id.removeprefix("crud-")
+        opener = getattr(self.app, "open_crud", None)
+        if opener is None:
+            self.query_one("#file-crud-status", Static).update("CRUD service unavailable.")
+            return
+        opener(action, self._selected)
 
     def on_tree_node_selected(self, event: Tree.NodeSelected) -> None:
         entry = event.node.data
@@ -153,6 +175,10 @@ class FileInspectorPane(ReportPane):
     def clear_content(self) -> None:
         self.entry = None
         self.update("No current snapshot.")
+
+    def show_crud_status(self, message: str) -> None:
+        with contextlib.suppress(Exception):
+            self.query_one("#file-crud-status", Static).update(message)
 
     def show_entry(self, entry: FileEntry) -> None:
         self.entry = entry

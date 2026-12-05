@@ -39,7 +39,7 @@ Copy `offline/` to the target.
 ```bash
 python3 -m venv --system-site-packages .venv
 .venv/bin/python -m pip install --no-index --find-links offline/wheelhouse \
-  sim_card_analyzer-0.2.0-py3-none-any.whl
+  sim_card_analyzer-0.3.0-py3-none-any.whl
 .venv/bin/sca version
 ```
 

@@ -1,9 +1,9 @@
 # Development Status
 
 **Project:** SIM Card Analyzer (SCA)
-**Version:** 0.2.0
+**Version:** 0.3.0
 **Date:** 2026-12-05
-**Status:** Implemented and quality-gated; guarded raw write editor added. Live card conversation remains externally blocked.
+**Status:** Implemented and quality-gated; registry-scoped TUI CRUD and guarded raw APDU editor added. Live card conversation remains externally blocked.
 
 ## Workspace decision
 
@@ -28,26 +28,26 @@ environment and fixtures.
 | 4. SIM analysis | Complete | EF.DIR discovery, bounded filesystem, Shatel decoders, services/network |
 | 5. User interfaces | Complete | Typer CLI, 16-pane Textual TUI, background workers |
 | 6. Reporting | Complete | JSON/CSV/Markdown/HTML, schema v1, report diff, redaction |
-| 7. Testing | Complete | 309 passed, 1 opt-in hardware test skipped, 87.01% measured coverage |
+| 7. Testing | Complete | 339 passed, 1 opt-in hardware test skipped, 86.54% measured coverage |
 | 8. Delivery | Complete | Wheel, editable install, Fedora installer, docs, sample reports |
 
 ## Quality gate (actual output)
 
 ```text
 $ .venv/bin/python -m pytest -q
-309 passed, 1 skipped in 3.47s
+339 passed, 1 skipped in 3.47s
 
 $ .venv/bin/python -m pytest --cov=sim_analyzer ...
-Required test coverage of 85.0% reached. Total coverage: 87.01%
+Required test coverage of 85.0% reached. Total coverage: 86.54%
 
 $ .venv/bin/python -m ruff check src tests
 All checks passed!
 
 $ .venv/bin/mypy src
-Success: no issues found in 52 source files
+Success: no issues found in 56 source files
 
 $ .venv/bin/python -m build --wheel
-Successfully built sim_card_analyzer-0.2.0-py3-none-any.whl
+Successfully built sim_card_analyzer-0.3.0-py3-none-any.whl
 ```
 
 Wheel contents are rebuilt for delivery and include data resources, `py.typed`, TUI
@@ -118,7 +118,8 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 | Sensitive IDs redacted | Yes by default |
 | Default analysis read-only | Enforced at APDU policy boundary |
 | Guarded raw writes | Environment + flag + phrase + confirmation; no auto retry |
-| Tests pass | Yes, 309 passed |
+| TUI registry CRUD | Edit/Create/Delete, ADM, backups, read-back verify |
+| Tests pass | Yes, 339 passed |
 | Documentation complete | Yes, `docs/` + README + status |
 
 ## Deliverables
@@ -127,6 +128,7 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 - CLI: `.venv/bin/sca`
 - TUI: `.venv/bin/sca tui`
 - Mock: `sim_analyzer.testing.mock_backend`
+- CRUD service/encoders: `sim_analyzer.crud`
 - Complete setup: `setup.sh`
 - Fedora compatibility alias: `scripts/install-fedora.sh`
 - Doctor helper: `scripts/doctor.sh`
@@ -134,7 +136,7 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 - Coverage: `htmlcov/`, `coverage.xml` (generated, ignored by git)
 - Samples: `reports/sample-report.md`, `reports/sample-report.json`
 - Docs: `docs/`
-- Wheel: `dist/sim_card_analyzer-0.2.0-py3-none-any.whl`
+- Wheel: `dist/sim_card_analyzer-0.3.0-py3-none-any.whl`
 
 ## Important decisions (rulings)
 
@@ -156,6 +158,9 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
   surface. It is default-off, one-shot, and confirmation-gated; no backup/undo or
   automatic credential retry exists. Cost if wrong: an authorized operator can brick a
   card.
+- **Registry-scoped TUI CRUD after explicit approval.** User chose decoded CRUD with ADM
+  over arbitrary FIDs. Create is limited to missing registry files; delete to existing
+  registry files. Backups are best-effort and read-back failures do not auto-rollback.
 
 ## Next steps
 

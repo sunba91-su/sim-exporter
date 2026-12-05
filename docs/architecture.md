@@ -23,6 +23,8 @@
   discovers applications, scans files, builds network/service/security summaries, and
   assembles `AnalysisReport`.
 - `sim_analyzer.filesystem` — registry, EF.DIR discovery, bounded browser, tree.
+- `sim_analyzer.crud` — registry-scoped mutations, decoded encoders, ADM verification,
+  local backups, and read-back verification.
 
 ### Card I/O
 
@@ -65,6 +67,7 @@ ResponseAPDU + SW decoder + GET RESPONSE / 6C retry
    │
 FilesystemBrowser (registry allowlist only)
    │  FileEntry status + raw + decoded
+   ├── TUI CRUD ── ADM VERIFY ── backup ── UPDATE/CREATE/DELETE ── read-back verify
    ▼
 Decoders + Network/Service/Security summaries
    │
@@ -114,4 +117,4 @@ SCARD code. CLI exit codes:
 - **Registry over brute force.** Correctness and safety beat speculative discovery.
 - **JSON schema v1.** Reports are versioned and comparable.
 - **TUI excluded from coverage gate.** UI behavior is covered by Textual integration
-  tests; measured core coverage is 87.01%.
+  tests; measured core coverage is 86.54%.

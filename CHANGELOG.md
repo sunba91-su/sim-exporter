@@ -3,6 +3,29 @@
 All notable changes to SIM Card Analyzer are documented here.
 Format follows Keep a Changelog; versioning follows Semantic Versioning.
 
+## [0.3.0] - 2026-12-05
+
+### Added
+
+- Registry-scoped TUI CRUD: Edit, Create, Delete in Filesystem Explorer.
+- Decoded editors for SPN, PNN, OPL, SPDI, PLMN/ACT lists, EHPLMN, UST/EST/IST, LI,
+  and ISIM DOMAIN, with raw-hex fallback.
+- ADM verification modal; hidden secret, no storage, no automatic retry.
+- Local backups under `reports/backups/` before update/delete when readable.
+- Read-back verification for update/create and absence verification for delete.
+- TUI create only for `NOT_FOUND` registry definitions; no arbitrary FIDs.
+
+### Security
+
+- Every CRUD mutation requires `SCA_ENABLE_WRITES=1`, exact confirmation phrase, ADM,
+  and a modal confirmation.
+- No automatic rollback.
+
+### Changed
+
+- Version bumped to 0.3.0.
+- 339 automated tests, 86.54% measured coverage, Ruff and mypy clean.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

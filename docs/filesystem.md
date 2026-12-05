@@ -66,6 +66,18 @@ Record files use record length and count from FCP when available. Transparent re
 bounded to 4096 bytes per file. Record counts without FCP metadata are capped at 64 and
 stop at the first absent record.
 
+## Registry CRUD
+
+The TUI Filesystem Explorer can edit, create, or delete only files in the standard
+registry. Create is offered only for `NOT_FOUND` entries; delete only for present
+entries. Updates support decoded JSON for SPN, PNN, OPL, SPDI, PLMN/ACT, EHPLMN,
+UST/EST/IST, LI, and ISIM DOMAIN, plus raw hex for other registry files.
+
+CRUD requires ADM, the write confirmation phrase, and `SCA_ENABLE_WRITES=1`. It stores
+a local backup under `reports/backups/` before update/delete when content is readable,
+then performs UPDATE BINARY/UPDATE RECORD/CREATE FILE/DELETE FILE and verifies the
+result. There is no automatic rollback.
+
 ## Access restrictions
 
 A failed SELECT or READ becomes `RESTRICTED` only for access-condition status words

@@ -16,6 +16,19 @@ rerunning `sca doctor`. This is an environment conflict, not a code failure.
 - IMEI/IMEISV are equipment data; SCA does not and cannot read them from the SIM.
 - MSISDN may be absent or stale on modern cards.
 
+## Registry CRUD
+
+- TUI CRUD is limited to registry files under MF/USIM/ISIM.
+- Create uses the registry FID/structure/size; arbitrary FIDs and DF/ADF creation are
+  not supported.
+- Decoded editors cover SPN, PNN, OPL, SPDI, PLMN/ACT, EHPLMN, UST/EST/IST, LI, and
+  ISIM DOMAIN; other files use raw hex.
+- ADM behavior is card-specific. `63CX` aborts with no retry.
+- Backups are best-effort. Read-back verification failure is reported but SCA does not
+  roll back automatically.
+- Real-card CRUD is not validated on the current card because another PC/SC client holds
+  it; all CRUD paths are covered against the deterministic mock.
+
 ## Guarded raw write editor
 
 - `sca apdu send` can transmit any operator-supplied APDU, including CREATE, UPDATE,

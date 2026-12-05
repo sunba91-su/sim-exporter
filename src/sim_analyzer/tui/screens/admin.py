@@ -95,8 +95,8 @@ class SettingsPane(ReportPane):
                 table,
                 Panel(
                     Text(
-                        "Normal analysis is read-only. The APDU Monitor has a separately "
-                        "gated destructive raw-APDU sender.",
+                        "Normal analysis is read-only. Filesystem Explorer CRUD and the "
+                        "APDU Monitor raw sender are separately gated destructive paths.",
                         style="yellow",
                     )
                 ),
@@ -127,9 +127,9 @@ class AboutPane(ReportPane):
         )
         text.append("Safety\n", style="bold")
         text.append(
-            "Normal analysis is read-only. The APDU Monitor can send one raw APDU, including\n"
-            "destructive writes, only after environment + phrase + modal confirmation.\n"
-            "No PIN/ADM guessing, automatic retries, or undo exists. Public IDs are redacted by default.\n\n",
+            "Normal analysis is read-only. Registry CRUD and the APDU Monitor can mutate a card\n"
+            "only after environment + phrase + ADM/modal confirmation. No PIN/ADM guessing,\n"
+            "automatic retries, or automatic rollback exists. Public IDs are redacted by default.\n\n",
         )
         text.append("Shortcuts\n", style="bold")
         text.append(

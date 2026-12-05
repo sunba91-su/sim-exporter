@@ -114,3 +114,18 @@ class PolicyViolationError(SCAError):
 class ExportError(SCAError):
     category = ErrorCategory.EXPORT
     exit_code = 2
+
+
+class AuthenticationFailedError(SCAError):
+    category = ErrorCategory.ACCESS_DENIED
+    exit_code = 5
+
+
+class WriteVerificationError(SCAError):
+    category = ErrorCategory.COMMUNICATION
+    exit_code = 5
+
+
+class BackupError(SCAError):
+    category = ErrorCategory.INTERNAL
+    exit_code = 5
