@@ -2,17 +2,29 @@
 
 ## Safety commitments
 
-Version 1 is read-only at the APDU engine boundary. It does not implement:
+Default analysis remains read-only at the APDU engine boundary. Version 0.3 adds
+registry-scoped TUI CRUD and a deliberately gated raw APDU editor. Both send write-class
+APDUs only after explicit authorization. The raw editor transmits an operator-supplied
+APDU exactly once and can perform CREATE, UPDATE, DELETE, VERIFY, authentication,
+applet/admin, termination, or any other card operation the operator constructs. That is
+the accepted risk of the raw editor.
 
-- file/card updates, creation, deletion, termination, or resize
-- PIN/ADM verification, guessing, recovery, or credential changes
-- authentication, key derivation, network security context extraction
-- applet installation/removal or GlobalPlatform privilege changes
+Normal analysis still does not implement:
+
+- automatic PIN/ADM guessing, recovery, or credential changes
+- automatic replay or retry after `63CX` security failures
+- automatic applet installation/removal or GlobalPlatform privilege changes
 - SIM cloning, equipment identity spoofing, or registry bypass
 - extraction of Ki, OP/OPc, keys, private identities, or protected secrets
+- arbitrary FID or DF/ADF creation/deletion
+- decoded editing of ICCID, IMSI, keys, or protected identifiers
 
-There is no production code path that can transmit a mutating APDU. `APDUPolicy`
-rejects it before the transport.
+`CardSession.transmit()` remains allowlisted read-only. `transmit_raw_authorized()` is a
+separate path requiring a valid `WriteAuthorization`; it never retries security errors.
+CLI/TUI write gates are independent and explicit. TUI CRUD additionally requires a
+hidden ADM1 (default) or PIN1 secret, writes a local backup before update/delete when
+content is readable, and verifies update/create reads and delete absence. A successful
+raw write is not backed up or reversible by SCA.
 
 ## Identifier model
 
@@ -47,6 +59,8 @@ Default redaction:
   including raw and record data
 - replaces APDU response payloads while retaining command, status word, timing, and
   policy decision
+- sanitizes VERIFY/CHANGE/auth/key command payloads before they enter logs or
+  CLI/TUI output
 - records `redacted: true` in the report
 
 Example: `8949440000001155314` → `89*************5314`.
@@ -65,20 +79,23 @@ can establish them without attempting authorization.
 
 Protected against:
 
-- accidental card mutation by UI/CLI bugs
+- accidental write transmission during normal analysis
+- unconfirmed raw writes (environment + flag + phrase + operator confirmation)
+- automatic retries after credential/security failures
+- credential payloads in APDU logs and CLI/TUI output
 - brute-force FID/noise generation
-- credential guessing
 - logging protected card data
 - network exfiltration/telemetry
 - presenting model-only files as physical facts
 
-Not in scope:
+Not in scope / accepted risk:
 
-- physical bus sniffing or reader firmware attacks
-- malicious PC/SC daemon
+- an operator who deliberately confirms a destructive raw APDU
+- physical bus sniffing, reader firmware, or malicious PC/SC daemon
 - side-channel attacks on the card
 - network-side subscriber analysis
-- write-enabled lab programming (deliberately absent from v1)
+- backup, rollback, or recovery of card state after a raw write
+- decoded CRUD semantics: the raw editor sends exactly the bytes supplied
 
 ## Offline behavior
 

@@ -95,7 +95,8 @@ class SettingsPane(ReportPane):
                 table,
                 Panel(
                     Text(
-                        "Write support is intentionally absent. Production execution is read-only.",
+                        "Normal analysis is read-only. Filesystem Explorer CRUD and the "
+                        "APDU Monitor raw sender are separately gated destructive paths.",
                         style="yellow",
                     )
                 ),
@@ -126,8 +127,9 @@ class AboutPane(ReportPane):
         )
         text.append("Safety\n", style="bold")
         text.append(
-            "No writes, PIN guessing, ADM recovery, authentication, cloning, applet installation,\n"
-            "or protected-secret extraction is implemented. Public identifiers are redacted by default.\n\n",
+            "Normal analysis is read-only. Registry CRUD and the APDU Monitor can mutate a card\n"
+            "only after environment + phrase + ADM/modal confirmation. No PIN/ADM guessing,\n"
+            "automatic retries, or automatic rollback exists. Public IDs are redacted by default.\n\n",
         )
         text.append("Shortcuts\n", style="bold")
         text.append(

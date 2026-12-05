@@ -12,10 +12,10 @@ make typecheck
 ## Current results
 
 ```text
-274 passed, 1 opt-in hardware test skipped
-86.90% total coverage (measured modules)
+339 passed, 1 opt-in hardware test skipped
+86.54% total coverage (measured modules)
 Ruff: All checks passed
-mypy: Success: no issues found in 50 source files
+mypy: Success: no issues found in 56 source files
 ```
 
 Coverage reports:
@@ -61,6 +61,31 @@ tests/mocks/
 - T=0-style `61XX` + GET RESPONSE
 - explicit not-found/restricted behavior
 - card-removal injection and transmit latency for serialization tests
+
+## Raw APDU write tests
+
+The write path is tested without physical hardware:
+
+- parser round-trips for short/extended APDUs
+- independent gate failures produce zero backend transmissions
+- confirmed mock D6 reaches the backend exactly once
+- raw path does not retry 6C or follow GET RESPONSE unless requested
+- credential/auth/key payloads and responses are redacted from logs/output
+- TUI modal cancel sends nothing; phrase confirmation sends once
+- CLI environment/flag/phrase/TTY gates each fail with zero transmissions
+- existing read-only policy tests remain green
+
+Live writes are not part of the opt-in hardware test and require an explicit disposable
+lab UICC; `SCA_HARDWARE=1` alone never enables writes.
+
+## TUI CRUD tests
+
+- Encoder round-trips for every decoded editor.
+- ADM required; wrong ADM sends no write; `63CX` is not retried.
+- Update creates a backup and verifies read-back.
+- Create/delete registry files against the mock.
+- TUI create/update/delete modal flows and cancel.
+- Read-back mismatch is reported as unverified.
 
 ## Hardware tests
 

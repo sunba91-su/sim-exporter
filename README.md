@@ -8,9 +8,12 @@ than guesses: every readable file is reported separately from the standard files
 model, every APDU is policy-gated before transmission, and public identifiers are
 redacted by default.
 
-> **Version 1 is strictly read-only.** There is no UPDATE, DELETE, PIN verification,
-> ADM recovery, authentication, applet installation, cloning, or secret extraction path.
-> Connections use `SCARD_LEAVE_CARD` by default; active card reset requires `--reset-card`.
+> **Read-only by default.** Normal analysis never sends a write-class APDU.
+> v0.3.0 adds registry-scoped TUI CRUD with decoded editors, ADM authorization,
+> backups, and read-back verification, plus the guarded raw APDU editor. These can
+> permanently alter or destroy a card. There is still no automatic PIN/ADM recovery,
+> credential retry loop, or secret extraction feature. Connections use
+> `SCARD_LEAVE_CARD` by default; active card reset requires `--reset-card`.
 
 ## Verified baseline
 
@@ -90,6 +93,60 @@ sca filesystem scan --format json
 All report and card commands accept `--reader`, `--protocol`, `--timeout`,
 `--redact/--no-redact`, and `--offline`. See [`docs/cli-reference.md`](docs/cli-reference.md).
 
+## Guarded raw APDU editor
+
+> **DESTRUCTIVE.** This sends arbitrary APDUs exactly once. It can create, update, or
+> delete card data, terminate files, or brick a card. It does not back up or undo.
+
+Read-only APDUs need no special gate:
+
+```bash
+sca apdu send 00B0000000 --format json
+```
+
+Write-class APDUs require **all** of:
+
+```bash
+SCA_ENABLE_WRITES=1 \
+sca apdu send 00D6000002AABB \
+  --enable-writes \
+  --confirm-write "I UNDERSTAND THE RISK" \
+  --yes
+```
+
+- `SCA_ENABLE_WRITES=1` in the environment
+- `--enable-writes`
+- exact phrase `I UNDERSTAND THE RISK`
+- interactive TTY confirmation, or explicit `--yes`
+- one APDU per invocation; no batch mode
+- no automatic 6C retry or GET RESPONSE following unless `--follow`
+- VERIFY/CHANGE/auth/key command payloads are redacted in logs
+
+In the TUI, write-class APDUs open a destructive-operation confirmation modal. Set
+`SCA_ENABLE_WRITES=1` before launching `sca tui`.
+
+## TUI CRUD
+
+Launch with writes enabled:
+
+```bash
+SCA_ENABLE_WRITES=1 sca tui
+```
+
+Filesystem Explorer → select a registry file → **Edit**, **Create**, or **Delete**.
+
+- Edit supports decoded editors for SPN, PNN, OPL, SPDI, PLMN/ACT lists, EHPLMN,
+  UST/EST/IST, LI, and ISIM DOMAIN, with validated raw-hex fallback.
+- Create is available only for `NOT_FOUND` registry entries at their standard FID.
+- Delete is available only for existing registry files.
+- Every mutation requires the ADM secret, exact phrase `I UNDERSTAND THE RISK`, and
+  a confirmation modal.
+- A local backup is written under `reports/backups/` before updates/deletes.
+- Updates are read back and compared; a mismatch is reported as unverified. SCA does
+  not automatically roll back.
+- No arbitrary FIDs, DF/ADF creation, or protected identifier editing.
+- `63CX` aborts without retry; SCA never stores or logs the ADM.
+
 ## Hardware-free demo and CI
 
 A deterministic mock UICC ships in the package:
@@ -124,10 +181,10 @@ identities, location caches, or SMS content.
 ## Quality gate
 
 ```text
-274 passed
-86.90% coverage (measured modules; TUI excluded)
+339 passed
+86.54% coverage (measured modules; TUI excluded)
 Ruff: All checks passed
-mypy: Success: no issues found in 50 source files
+mypy: Success: no issues found in 56 source files
 ```
 
 Run it yourself:
@@ -144,13 +201,14 @@ CLI / TUI / Exporters
         │
 CardAnalyzer ── FilesystemBrowser / Discovery / Decoders
         │
-CardSession (serialized) ── APDU policy gate (read-only allowlist)
+CardSession (serialized) ── read-only allowlist
+        └── one-shot raw write path ── explicit write authorization + confirmation
         │
 PC/SC backend (PySCard)  or  deterministic mock backend
 ```
 
 See [`docs/architecture.md`](docs/architecture.md) for module responsibilities and
-the read-only safety boundary.
+the default read-only safety boundary plus the guarded raw write path.
 
 ## Documentation
 

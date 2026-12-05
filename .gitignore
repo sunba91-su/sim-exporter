@@ -17,6 +17,7 @@ reports/*.json
 reports/*.csv
 reports/*.md
 reports/*.html
+reports/backups/
 !reports/.gitkeep
 !reports/sample-report.md
 !reports/sample-report.json

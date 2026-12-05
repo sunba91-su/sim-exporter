@@ -5,3 +5,5 @@ pytest-cov>=6.0
 ruff>=0.9
 mypy>=1.14
 build>=1.2
+hatchling>=1.27
+editables>=0.5

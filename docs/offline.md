@@ -21,7 +21,7 @@ mkdir -p offline/wheelhouse
 python3 -m pip download --dest offline/wheelhouse \
   pyscard==2.2.2 pydantic typer rich textual
 python3 -m pip download --dest offline/wheelhouse \
-  pytest pytest-cov ruff mypy
+  pytest pytest-asyncio pytest-cov ruff mypy build hatchling editables
 ```
 
 Build the SCA wheel:
@@ -39,7 +39,7 @@ Copy `offline/` to the target.
 ```bash
 python3 -m venv --system-site-packages .venv
 .venv/bin/python -m pip install --no-index --find-links offline/wheelhouse \
-  sim_card_analyzer-0.1.0-py3-none-any.whl
+  sim_card_analyzer-0.3.0-py3-none-any.whl
 .venv/bin/sca version
 ```
 

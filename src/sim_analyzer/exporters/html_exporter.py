@@ -67,7 +67,14 @@ def to_html(report: AnalysisReport, *, redact: bool = True) -> str:
         for item in data.security
     ]
     apdu_rows: list[list[object]] = [
-        [entry.sequence, entry.command, entry.status_word, f"{entry.elapsed_ms:.3f}", entry.response]
+        [
+            entry.sequence,
+            entry.command,
+            entry.status_word,
+            f"{entry.elapsed_ms:.3f}",
+            "WRITE" if entry.write_class else "read",
+            entry.response,
+        ]
         for entry in data.apdu_log[:100]
     ]
     warnings = "".join(
@@ -111,7 +118,7 @@ ul {{ margin: 0; }}
 <section><h2>Network</h2>{_table(["Field", "Value"], network_rows)}</section>
 <section><h2>Services</h2>{_table(["Table", "Raw", "Available", "Enabled"], service_rows)}</section>
 <section><h2>Security Metadata</h2>{_table(["File", "Lifecycle", "Compact", "Notes"], security_rows)}</section>
-<section><h2>APDU Communication</h2>{_table(["#", "Command", "Status", "Time (ms)", "Response"], apdu_rows)}</section>
+<section><h2>APDU Communication</h2>{_table(["#", "Command", "Status", "Time (ms)", "Type", "Response"], apdu_rows)}</section>
 <section><h2>Warnings and Errors</h2><ul>{warnings}{errors or "<li>None recorded.</li>"}</ul></section>
 <section><h2>Limitations</h2><ul>{limitations}</ul></section>
 </main>

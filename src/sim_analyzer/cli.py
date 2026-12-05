@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import platform
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import asdict, is_dataclass
@@ -23,6 +24,16 @@ from sim_analyzer.config import AppConfig
 from sim_analyzer.core.atr import parse_atr
 from sim_analyzer.core.backend import PcscBackend
 from sim_analyzer.core.card_session import CardSession
+from sim_analyzer.core.raw_apdu import (
+    is_read_only_apdu,
+    parse_raw_apdu,
+    sanitize_raw_apdu,
+    sanitize_raw_response,
+)
+from sim_analyzer.core.write_authorization import (
+    WRITE_CONFIRMATION_PHRASE,
+    WriteAuthorization,
+)
 from sim_analyzer.doctor import run_doctor
 from sim_analyzer.exceptions import ConfigError, SCAError
 from sim_analyzer.exporters.base import export_report
@@ -47,6 +58,7 @@ network_app = typer.Typer(help="Analyze PLMN and operator data.")
 services_app = typer.Typer(help="Decode service tables.")
 security_app = typer.Typer(help="Display security metadata.")
 report_app = typer.Typer(help="Generate and compare reports.")
+apdu_app = typer.Typer(help="Guarded raw APDU sender.")
 for name, sub in (
     ("readers", readers_app),
     ("card", card_app),
@@ -56,6 +68,7 @@ for name, sub in (
     ("services", services_app),
     ("security", security_app),
     ("report", report_app),
+    ("apdu", apdu_app),
 ):
     app.add_typer(sub, name=name)
 
@@ -574,6 +587,122 @@ def report_compare(
             console.print(f"Network: {network_change}")
         for service_change in diff.service_changes:
             console.print(f"Service: {service_change}")
+
+
+@apdu_app.command("send")
+def apdu_send(
+    ctx: typer.Context,
+    raw: Annotated[str, typer.Argument(help="Raw APDU hex, e.g. 00B0000000")],
+    enable_writes: Annotated[
+        bool,
+        typer.Option("--enable-writes", help="Explicitly permit write-class APDUs."),
+    ] = False,
+    confirm_write: Annotated[
+        str | None,
+        typer.Option(
+            "--confirm-write",
+            help=f'Write confirmation phrase: "{WRITE_CONFIRMATION_PHRASE}"',
+        ),
+    ] = None,
+    yes: Annotated[
+        bool,
+        typer.Option("--yes", help="Non-interactive confirmation for write-class APDUs."),
+    ] = False,
+    follow: Annotated[
+        bool,
+        typer.Option("--follow", help="Follow 61XX with GET RESPONSE."),
+    ] = False,
+    format: FormatOption = None,
+) -> None:
+    """Send one raw APDU. Write-class commands are disabled by default."""
+    fmt = _fmt(ctx, format)
+    config = _config(ctx)
+    try:
+        apdu = parse_raw_apdu(raw)
+    except SCAError as exc:
+        _handle_error(ConfigError(f"Malformed APDU: {exc}"), fmt)
+        return
+    write_class = not is_read_only_apdu(apdu)
+    authorization: WriteAuthorization | None = None
+    if write_class:
+        if not enable_writes:
+            _handle_error(
+                ConfigError(
+                    "Write-class APDU blocked: pass --enable-writes",
+                    hint="Both --enable-writes and SCA_ENABLE_WRITES=1 are required.",
+                ),
+                fmt,
+            )
+            return
+        if os.environ.get("SCA_ENABLE_WRITES") != "1":
+            _handle_error(
+                ConfigError(
+                    "Write-class APDU blocked: SCA_ENABLE_WRITES=1 is not set",
+                    hint="Set SCA_ENABLE_WRITES=1 in the environment for this command.",
+                ),
+                fmt,
+            )
+            return
+        if confirm_write != WRITE_CONFIRMATION_PHRASE:
+            _handle_error(
+                ConfigError(
+                    "Write-class APDU blocked: confirmation phrase is missing or incorrect",
+                    hint=f'Use --confirm-write "{WRITE_CONFIRMATION_PHRASE}"',
+                ),
+                fmt,
+            )
+            return
+        operator_confirmed = yes
+        if not yes:
+            if not sys.stdin.isatty():
+                _handle_error(
+                    ConfigError(
+                        "Write-class APDU requires an interactive TTY confirmation or --yes"
+                    ),
+                    fmt,
+                )
+                return
+            typed = typer.prompt(f'Type "{WRITE_CONFIRMATION_PHRASE}" to continue')
+            operator_confirmed = typed == WRITE_CONFIRMATION_PHRASE
+        authorization = WriteAuthorization(
+            enabled=True,
+            phrase=confirm_write,
+            operator_confirmed=operator_confirmed,
+            source="cli",
+        )
+        if not authorization.authorized:
+            _handle_error(
+                ConfigError("Write authorization is incomplete; no APDU was sent"),
+                fmt,
+            )
+            return
+    try:
+        with _session(config) as session:
+            response = session.transmit_raw_authorized(
+                apdu,
+                authorization,
+                follow=follow,
+            )
+            elapsed = session.apdu_log[-1].elapsed_ms if session.apdu_log else 0.0
+    except SCAError as exc:
+        _handle_error(exc, fmt)
+        return
+    payload = {
+        "apdu": sanitize_raw_apdu(apdu),
+        "write_class": write_class,
+        "response": sanitize_raw_response(apdu, response.hex()),
+        "status_word": response.sw_hex,
+        "status_meaning": response.info.meaning,
+        "elapsed_ms": elapsed,
+    }
+    if fmt == "json":
+        _emit(payload)
+    else:
+        console.print(f"[bold]APDU:[/bold] {payload['apdu']}")
+        console.print(f"[bold]Type:[/bold] {'WRITE' if write_class else 'read-only'}")
+        console.print(f"[bold]Response:[/bold] {payload['response'] or '(empty)'}")
+        console.print(f"[bold]SW:[/bold] {response.sw_hex} — {response.info.meaning}")
+        console.print(f"[bold]Time:[/bold] {elapsed:.3f} ms")
 
 
 @app.command("version")

@@ -9,7 +9,13 @@ from sim_analyzer.config import AppConfig
 from sim_analyzer.core.apdu import CommandAPDU, ResponseAPDU
 from sim_analyzer.core.backend import CardBackend
 from sim_analyzer.core.fcp import parse_fcp
-from sim_analyzer.core.policy import APDUPolicy, PolicyDecision
+from sim_analyzer.core.policy import APDUPolicy, PolicyDecision, UnsafeAPDUPolicy
+from sim_analyzer.core.raw_apdu import (
+    CREDENTIAL_INS,
+    is_read_only_apdu,
+    sanitize_raw_apdu,
+)
+from sim_analyzer.core.write_authorization import WriteAuthorization
 from sim_analyzer.exceptions import (
     CardRemovedError,
     CardUnpoweredError,
@@ -36,6 +42,7 @@ class CardSession:
         self.backend = backend
         self.config = config or AppConfig()
         self.policy = policy or APDUPolicy()
+        self.write_policy = UnsafeAPDUPolicy()
         self.lock = threading.RLock()
         self.connected = False
         self.reader_info: ReaderInfo | None = None
@@ -105,6 +112,46 @@ class CardSession:
         with self.lock:
             return self._transmit_locked(apdu, collect=collect)
 
+    def transmit_raw_authorized(
+        self,
+        apdu: CommandAPDU,
+        authorization: WriteAuthorization | None,
+        *,
+        follow: bool = False,
+    ) -> ResponseAPDU:
+        """Send one raw APDU with deliberate one-shot semantics.
+
+        No automatic 6C retry is performed. GET RESPONSE following is opt-in.
+        Read-only APDUs bypass the write gates but remain under the read policy.
+        """
+
+        with self.lock:
+            write_class = not is_read_only_apdu(apdu)
+            effective = authorization if authorization is not None else WriteAuthorization()
+            if write_class:
+                self.write_policy.authorize(apdu, effective)
+            response = self._invoke(
+                apdu,
+                write_authorization=effective if write_class else None,
+            )
+            if not follow:
+                return response
+            data = bytearray(response.data)
+            current = response
+            hops = 0
+            while current.needs_get_response and hops < 16:
+                get_response = CommandAPDU(
+                    cla=0x00,
+                    ins=0xC0,
+                    p1=0x00,
+                    p2=0x00,
+                    le=current.remaining_length or 0x100,
+                )
+                current = self._invoke(get_response)
+                data.extend(current.data)
+                hops += 1
+            return ResponseAPDU(bytes(data), current.sw1, current.sw2)
+
     def _transmit_locked(self, apdu: CommandAPDU, *, collect: bool) -> ResponseAPDU:
         response = self._invoke(apdu)
         if response.needs_le_correction:
@@ -131,8 +178,16 @@ class CardSession:
             raise SCAError("GET RESPONSE chain exceeded 16 iterations")
         return ResponseAPDU(bytes(data), current.sw1, current.sw2)
 
-    def _invoke(self, apdu: CommandAPDU) -> ResponseAPDU:
-        decision: PolicyDecision = self.policy.authorize(apdu)
+    def _invoke(
+        self,
+        apdu: CommandAPDU,
+        *,
+        write_authorization: WriteAuthorization | None = None,
+    ) -> ResponseAPDU:
+        if write_authorization is not None:
+            decision: PolicyDecision = self.write_policy.authorize(apdu, write_authorization)
+        else:
+            decision = self.policy.authorize(apdu)
         self._sequence += 1
         started = time.perf_counter()
         try:
@@ -148,12 +203,21 @@ class CardSession:
         self.apdu_log.append(
             ApduLogEntry(
                 sequence=self._sequence,
-                command=apdu.hex(),
-                response=response.hex(),
+                command=(
+                    sanitize_raw_apdu(apdu)
+                    if write_authorization is not None
+                    else apdu.hex()
+                ),
+                response=(
+                    "<response redacted>"
+                    if write_authorization is not None and apdu.ins in CREDENTIAL_INS
+                    else response.hex()
+                ),
                 status_word=response.sw_hex,
                 status_meaning=response.info.meaning,
                 elapsed_ms=round(elapsed, 3),
                 policy=decision.reason,
+                write_class=write_authorization is not None,
             )
         )
         return response

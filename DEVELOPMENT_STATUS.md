@@ -1,9 +1,9 @@
 # Development Status
 
 **Project:** SIM Card Analyzer (SCA)
-**Version:** 0.1.0
-**Date:** 2026-12-03
-**Status:** Implemented and quality-gated; live card conversation currently blocked by an external PC/SC client.
+**Version:** 0.3.0
+**Date:** 2026-12-05
+**Status:** Implemented and quality-gated; registry-scoped TUI CRUD and guarded raw APDU editor added. Live card conversation remains externally blocked.
 
 ## Workspace decision
 
@@ -28,26 +28,26 @@ environment and fixtures.
 | 4. SIM analysis | Complete | EF.DIR discovery, bounded filesystem, Shatel decoders, services/network |
 | 5. User interfaces | Complete | Typer CLI, 16-pane Textual TUI, background workers |
 | 6. Reporting | Complete | JSON/CSV/Markdown/HTML, schema v1, report diff, redaction |
-| 7. Testing | Complete | 274 passed, 1 opt-in hardware test skipped, 86.90% measured coverage |
+| 7. Testing | Complete | 339 passed, 1 opt-in hardware test skipped, 86.54% measured coverage |
 | 8. Delivery | Complete | Wheel, editable install, Fedora installer, docs, sample reports |
 
 ## Quality gate (actual output)
 
 ```text
 $ .venv/bin/python -m pytest -q
-274 passed, 1 skipped in 3.47s
+339 passed, 1 skipped in 3.47s
 
 $ .venv/bin/python -m pytest --cov=sim_analyzer ...
-Required test coverage of 85.0% reached. Total coverage: 86.90%
+Required test coverage of 85.0% reached. Total coverage: 86.54%
 
 $ .venv/bin/python -m ruff check src tests
 All checks passed!
 
 $ .venv/bin/mypy src
-Success: no issues found in 50 source files
+Success: no issues found in 56 source files
 
 $ .venv/bin/python -m build --wheel
-Successfully built sim_card_analyzer-0.1.0-py3-none-any.whl
+Successfully built sim_card_analyzer-0.3.0-py3-none-any.whl
 ```
 
 Wheel contents are rebuilt for delivery and include data resources, `py.typed`, TUI
@@ -116,8 +116,10 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 | CLI machine-readable | Yes |
 | Local reports | Yes (sanitized samples included) |
 | Sensitive IDs redacted | Yes by default |
-| Production read-only | Enforced at APDU policy boundary |
-| Tests pass | Yes, 274 passed |
+| Default analysis read-only | Enforced at APDU policy boundary |
+| Guarded raw writes | Environment + flag + phrase + confirmation; no auto retry |
+| TUI registry CRUD | Edit/Create/Delete, ADM, backups, read-back verify |
+| Tests pass | Yes, 339 passed |
 | Documentation complete | Yes, `docs/` + README + status |
 
 ## Deliverables
@@ -126,6 +128,7 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 - CLI: `.venv/bin/sca`
 - TUI: `.venv/bin/sca tui`
 - Mock: `sim_analyzer.testing.mock_backend`
+- CRUD service/encoders: `sim_analyzer.crud`
 - Complete setup: `setup.sh`
 - Fedora compatibility alias: `scripts/install-fedora.sh`
 - Doctor helper: `scripts/doctor.sh`
@@ -133,7 +136,7 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 - Coverage: `htmlcov/`, `coverage.xml` (generated, ignored by git)
 - Samples: `reports/sample-report.md`, `reports/sample-report.json`
 - Docs: `docs/`
-- Wheel: `dist/sim_card_analyzer-0.1.0-py3-none-any.whl`
+- Wheel: `dist/sim_card_analyzer-0.3.0-py3-none-any.whl`
 
 ## Important decisions (rulings)
 
@@ -151,6 +154,13 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
   than claiming a complete semantic decode. Cost: fewer decoded IMS fields.
 - **E501 ignored in Ruff.** Embedded HTML/CSS and some long diagnostic strings are more
   readable unwrapped; all functional lint rules remain enabled.
+- **Raw APDU editor after explicit approval.** User selected the highest-risk write
+  surface. It is default-off, one-shot, and confirmation-gated; no backup/undo or
+  automatic credential retry exists. Cost if wrong: an authorized operator can brick a
+  card.
+- **Registry-scoped TUI CRUD after explicit approval.** User chose decoded CRUD with ADM
+  over arbitrary FIDs. Create is limited to missing registry files; delete to existing
+  registry files. Backups are best-effort and read-back failures do not auto-rollback.
 
 ## Next steps
 
@@ -158,3 +168,5 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 2. Run the four live verification commands above.
 3. Optionally capture a fresh real-card report with `--no-redact` locally, then keep it
    private; never commit unsanitized reports.
+4. Only on a disposable lab UICC, test raw writes with a full backup and explicit
+   authorization. SCA cannot undo a raw write.

@@ -109,13 +109,14 @@ def to_markdown(report: AnalysisReport, *, redact: bool = True) -> str:
         "",
         "## APDU Communication",
         "",
-        "| # | Command | Status | Time (ms) | Response |",
-        "|---|---|---|---|---|",
+        "| # | Command | Status | Time (ms) | Type | Response |",
+        "|---|---|---|---|---|---|",
     ]
     for apdu in data.apdu_log[:100]:
         lines.append(
             f"| {apdu.sequence} | `{apdu.command}` | `{apdu.status_word}` | "
-            f"{apdu.elapsed_ms:.3f} | {_cell(apdu.response)} |"
+            f"{apdu.elapsed_ms:.3f} | {'WRITE' if apdu.write_class else 'read'} | "
+            f"{_cell(apdu.response)} |"
         )
     lines += ["", "## Warnings and Errors", ""]
     for warning in data.warnings:

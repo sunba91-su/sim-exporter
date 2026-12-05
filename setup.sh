@@ -130,7 +130,8 @@ SCA="$ROOT/.venv/bin/sca"
 
 log "Installing Python requirements"
 "$PY" -m pip install --upgrade pip
-"$PY" -m pip install -e "$ROOT[dev]"
+"$PY" -m pip install "hatchling>=1.27" "editables>=0.5"
+"$PY" -m pip install --no-build-isolation -e "$ROOT[dev]"
 hash -r 2>/dev/null || true
 
 log "Verifying Python imports"
@@ -172,8 +173,8 @@ else
 fi
 
 if [[ "$BUILD_WHEEL" -eq 1 ]]; then
-  log "Building wheel"
-  (cd "$ROOT" && "$PY" -m build --wheel)
+  log "Building wheel (isolated build disabled; hatchling is a dev dependency)"
+  (cd "$ROOT" && "$PY" -m build --no-isolation --wheel)
 fi
 
 log "Setup complete"
