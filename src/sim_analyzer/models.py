@@ -250,6 +250,7 @@ class ApduLogEntry(Model):
     status_meaning: str = ""
     elapsed_ms: float = 0.0
     policy: str = "allowed"
+    write_class: bool = False
     note: str | None = None
 
     @field_serializer("timestamp")

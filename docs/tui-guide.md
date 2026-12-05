@@ -24,7 +24,8 @@ remains responsive while scanning or when the card is removed.
 9. USIM Services — UST/EST service numbers and names
 10. ISIM Services — IST service numbers and names
 11. Security Metadata — lifecycle/access metadata, no inferred permissions
-12. APDU Monitor — policy-approved commands, SW, timing, sanitized responses
+12. APDU Monitor — policy-approved commands, SW, timing, sanitized responses, and
+    guarded raw APDU sender
 13. Diagnostics — doctor checks, analysis warnings/errors
 14. Reports — JSON/Markdown/CSV/HTML export
 15. Settings — active configuration and read-only guarantees
@@ -45,6 +46,19 @@ remains responsive while scanning or when the card is removed.
 | Ctrl+Q | Quit |
 
 Navigation also works by selecting sidebar entries.
+
+## Guarded raw APDU sender
+
+The APDU Monitor includes one raw APDU input and a send button.
+
+- Read-only APDUs are sent immediately.
+- Write-class APDUs require `SCA_ENABLE_WRITES=1` before launching the TUI and then a
+  destructive-operation modal with the exact phrase `I UNDERSTAND THE RISK`.
+- Cancel/escape sends nothing.
+- VERIFY/CHANGE payloads are redacted from the status/log display.
+- One APDU is sent exactly once; there is no batch mode, automatic 6C retry, or implicit
+  GET RESPONSE following.
+- Raw writes can brick a card and are not backed up or reversible.
 
 ## Filesystem explorer
 

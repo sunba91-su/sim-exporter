@@ -62,7 +62,7 @@ class CommandAPDU:
             return header + body
         if self.le is None:
             return header + b"\x00\x00\x00"
-        return header + b"\x00" + self._le_extended()
+        return header + b"\x00\x00\x00" + self._le_extended()
 
     def _le_short(self) -> bytes:
         assert self.le is not None

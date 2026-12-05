@@ -40,14 +40,14 @@ def test_version_json(runner: CliRunner) -> None:
     assert result.exit_code == 0
     payload = json.loads(result.stdout)
     assert payload["name"] == "sim-card-analyzer"
-    assert payload["version"] == "0.1.0"
+    assert payload["version"] == "0.2.0"
     assert payload["schema_version"] == "sca.report/v1"
 
 
 def test_version_uses_global_format(runner: CliRunner) -> None:
     result = runner.invoke(cli.app, ["--format", "json", "version"])
     assert result.exit_code == 0
-    assert json.loads(result.stdout)["version"] == "0.1.0"
+    assert json.loads(result.stdout)["version"] == "0.2.0"
 
 
 def test_markdown_alias_is_accepted_for_reports(mock: MockCardBackend) -> None:

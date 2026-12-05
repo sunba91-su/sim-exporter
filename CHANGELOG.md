@@ -3,6 +3,31 @@
 All notable changes to SIM Card Analyzer are documented here.
 Format follows Keep a Changelog; versioning follows Semantic Versioning.
 
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- Guarded one-shot raw APDU editor: `sca apdu send`.
+- Write-class APDUs require `SCA_ENABLE_WRITES=1`, `--enable-writes`, the exact phrase
+  `I UNDERSTAND THE RISK`, and TTY confirmation or `--yes`.
+- TUI APDU Monitor raw input with destructive-operation confirmation modal.
+- Raw APDU parser for short and extended encodings.
+- One-shot raw transmit path with no automatic 6C retry and optional GET RESPONSE.
+- Write-class markers in APDU logs, TUI, JSON, CSV, Markdown, and HTML reports.
+- VERIFY/CHANGE REFERENCE DATA payload redaction.
+- `--follow` for explicit raw GET RESPONSE handling.
+
+### Security
+
+- Default `CardSession.transmit()` remains allowlisted read-only.
+- `transmit_raw_authorized()` is separate and requires a valid `WriteAuthorization`.
+- No automatic PIN/ADM guessing, storage, retry, backup, or undo.
+
+### Changed
+
+- Version bumped to 0.2.0.
+- 308 automated tests, 86.99% measured coverage, Ruff and mypy clean.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added

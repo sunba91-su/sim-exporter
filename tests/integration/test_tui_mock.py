@@ -6,10 +6,13 @@ import pytest
 from textual.widgets import ContentSwitcher, Input
 
 from sim_analyzer.config import AppConfig
+from sim_analyzer.core.write_authorization import WRITE_CONFIRMATION_PHRASE
 from sim_analyzer.testing.mock_backend import MockCardBackend
 from sim_analyzer.tui.app import SCAApp
 from sim_analyzer.tui.screens import NAVIGATION, PANES
 from sim_analyzer.tui.screens.filesystem import FileInspectorPane
+from sim_analyzer.tui.screens.security_apdu import ApduPane
+from sim_analyzer.tui.screens.write_confirm import WriteConfirmScreen
 
 
 def test_sixteen_navigation_entries_and_panes() -> None:
@@ -139,6 +142,57 @@ async def test_failed_rescan_clears_stale_snapshot() -> None:
         assert app.display_report is None
         assert app.selected_file is None
         assert app.query_one(FileInspectorPane).entry is None
+
+
+@pytest.mark.asyncio
+async def test_tui_raw_read_apdu() -> None:
+    backend = MockCardBackend()
+    app = SCAApp(AppConfig(), backend=backend, auto_scan=False)
+    async with app.run_test(size=(140, 45)) as pilot:
+        app.request_raw_apdu("00B0000000")
+        pane = app.query_one(ApduPane)
+        for _ in range(100):
+            if pane.last_result is not None:
+                break
+            await pilot.pause(0.05)
+        assert pane.last_result is not None
+        assert pane.last_result["write_class"] is False
+        assert backend.commands
+
+
+@pytest.mark.asyncio
+async def test_tui_write_requires_modal_and_confirmation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SCA_ENABLE_WRITES", "1")
+    backend = MockCardBackend()
+    app = SCAApp(AppConfig(), backend=backend, auto_scan=False)
+    async with app.run_test(size=(140, 45)) as pilot:
+        app.request_raw_apdu("00D6000002AABB")
+        await pilot.pause(0.1)
+        assert isinstance(app.screen, WriteConfirmScreen)
+        app.screen.query_one("#confirm-phrase", Input).value = WRITE_CONFIRMATION_PHRASE
+        await pilot.click("#confirm-write")
+        for _ in range(100):
+            if backend.commands:
+                break
+            await pilot.pause(0.05)
+        assert len(backend.commands) == 1
+        assert backend.commands[0].ins == 0xD6
+
+
+@pytest.mark.asyncio
+async def test_tui_write_cancel_sends_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SCA_ENABLE_WRITES", "1")
+    backend = MockCardBackend()
+    app = SCAApp(AppConfig(), backend=backend, auto_scan=False)
+    async with app.run_test(size=(140, 45)) as pilot:
+        app.request_raw_apdu("00D6000002AABB")
+        await pilot.pause(0.1)
+        assert isinstance(app.screen, WriteConfirmScreen)
+        await pilot.click("#cancel-write")
+        await pilot.pause(0.1)
+        assert backend.commands == []
 
 
 @pytest.mark.asyncio

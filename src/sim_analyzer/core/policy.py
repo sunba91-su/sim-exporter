@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from sim_analyzer.core.apdu import CommandAPDU
+from sim_analyzer.core.write_authorization import WriteAuthorization
 from sim_analyzer.exceptions import PolicyViolationError
 
 CLA_NAMES = {0x00: "ISO", 0x80: "GSM", 0xA0: "GSM/3GPP"}
@@ -95,4 +96,30 @@ class APDUPolicy:
             ins_name=ins_name,
             cla_name=cla_name,
             reason="Read-oriented command accepted by the read-only APDU policy.",
+        )
+
+
+class UnsafeAPDUPolicy:
+    """Explicit one-shot bypass for an authorized raw APDU.
+
+    This policy is never used by normal CardSession.transmit(). It exists only
+    for transmit_raw_authorized() after all external write gates have passed.
+    """
+
+    def authorize(
+        self, apdu: CommandAPDU, authorization: WriteAuthorization
+    ) -> PolicyDecision:
+        if not authorization.authorized:
+            raise PolicyViolationError(
+                "Write-class raw APDU requires enabled, phrase-confirmed authorization",
+                hint="Provide --enable-writes, SCA_ENABLE_WRITES=1, and the exact confirmation phrase.",
+            )
+        ins_name = INS_NAMES.get(apdu.ins) or DANGEROUS_INS.get(
+            apdu.ins, f"RAW(0x{apdu.ins:02X})"
+        )
+        return PolicyDecision(
+            allowed=True,
+            ins_name=ins_name,
+            cla_name=CLA_NAMES.get(apdu.cla, f"RAW(0x{apdu.cla:02X})"),
+            reason=f"unsafe-write authorized by {authorization.source}",
         )

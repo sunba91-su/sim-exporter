@@ -71,6 +71,14 @@ TX 00 C0 00 00 2C
 RX 62 2A 82 02 78 21 83 02 3F 00 ... 90 00
 ```
 
+## Guarded raw path
+
+`CardSession.transmit_raw_authorized()` is separate from the normal read-only
+`transmit()`. It sends exactly one APDU, does not retry `6CXX`, and follows `61XX` only
+when explicitly requested. Any non-read-only instruction requires a valid
+`WriteAuthorization` built from environment + CLI/TUI flag + exact phrase + operator
+confirmation. VERIFY/CHANGE REFERENCE DATA payloads are sanitized before logging.
+
 ## Logging
 
 Every approved transmission records sequence, command, response data, SW, decoded SW

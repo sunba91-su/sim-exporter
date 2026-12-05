@@ -31,6 +31,9 @@
 - `core.card_session.CardSession` — one re-entrant lock around policy checks,
   transmission, GET RESPONSE chaining, wrong-length retry, and APDU logging.
 - `core.policy.APDUPolicy` — read-only allowlist enforced before backend transmission.
+- `core.policy.UnsafeAPDUPolicy` — one-shot bypass used only by the explicit raw editor.
+- `core.raw_apdu` — raw APDU parser, read-only classifier, credential-log sanitizer.
+- `core.write_authorization` — environment/flag/phrase/operator confirmation state.
 - `core.apdu` / `core.status_words` — structured APDU and SW decoding.
 
 ### Pure decoders and metadata
@@ -74,9 +77,14 @@ AnalysisReport
 
 ## Safety boundaries
 
-- There is no write API in `CardSession`, CLI, TUI, or exporters.
+- Default `CardSession.transmit()` has no write path.
 - `APDUPolicy` rejects write, credential, channel, and authentication instructions before
   `backend.transmit` is called.
+- `CardSession.transmit_raw_authorized()` is a separate one-shot path; it requires a
+  valid `WriteAuthorization` for any non-read-only instruction. It performs no automatic
+  6C retry and logs VERIFY/CHANGE payloads with data redacted.
+- The CLI/TUI gates combine environment, explicit flag, typed phrase, and operator
+  confirmation before that method is called.
 - The filesystem browser only selects standard-registry FIDs and AIDs discovered from
   EF.DIR or the three known standard AIDs. It does not enumerate FIDs.
 - Secret-bearing files are not in the registry.
@@ -106,4 +114,4 @@ SCARD code. CLI exit codes:
 - **Registry over brute force.** Correctness and safety beat speculative discovery.
 - **JSON schema v1.** Reports are versioned and comparable.
 - **TUI excluded from coverage gate.** UI behavior is covered by Textual integration
-  tests; measured core coverage is 86.90%.
+  tests; measured core coverage is 86.99%.

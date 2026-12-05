@@ -16,10 +16,14 @@ rerunning `sca doctor`. This is an environment conflict, not a code failure.
 - IMEI/IMEISV are equipment data; SCA does not and cannot read them from the SIM.
 - MSISDN may be absent or stale on modern cards.
 
-## Read-only v1
+## Guarded raw write editor
 
-No write, PIN, ADM, authentication, applet, key, or cloning functionality exists. This is
-a deliberate safety property.
+- `sca apdu send` can transmit any operator-supplied APDU, including CREATE, UPDATE,
+  DELETE, VERIFY, authentication, termination, and admin commands.
+- It has no backup, undo, decoded CRUD, or read-back verification.
+- It sends one APDU per invocation and never automatically retries security failures.
+- Write gates are environment + flag + exact phrase + TTY confirmation or `--yes`.
+- Incorrect APDUs can brick a card. Use only with an authorized lab/test UICC.
 
 ## Filesystem coverage
 

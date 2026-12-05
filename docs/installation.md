@@ -65,7 +65,7 @@ The script:
 6. Verifies PySCard, Pydantic, Typer, Rich, Textual, and pytest imports.
 7. Runs `sca version` and `sca doctor` (hardware sharing errors are non-fatal).
 8. Runs the full test suite, Ruff, and mypy.
-9. Builds `dist/sim_card_analyzer-0.1.0-py3-none-any.whl`.
+9. Builds `dist/sim_card_analyzer-0.2.0-py3-none-any.whl`.
 10. Prints CLI/TUI/demo entry points.
 
 Options: `--yes`, `--skip-system`, `--skip-tests`, `--skip-build`, `--help`.

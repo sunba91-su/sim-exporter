@@ -39,6 +39,7 @@ instead of silently printing Rich output; use `report generate` for CSV/Markdown
 | `sca security metadata` | Access/lifecycle metadata |
 | `sca report generate` | Write sanitized report |
 | `sca report compare` | Diff two JSON reports |
+| `sca apdu send` | Guarded one-shot raw APDU sender |
 | `sca version` | Version and schema |
 
 ## Machine-readable examples
@@ -73,6 +74,35 @@ Errors in JSON mode retain a typed shape:
 | 4 | no card or unpowered |
 | 5 | card/protocol/communication/file error |
 | 6 | APDU policy violation |
+
+## Guarded raw APDU editor
+
+Read-only APDUs need no write gate:
+
+```bash
+sca apdu send 00B0000000 --format json
+sca apdu send 00C000002C --follow
+```
+
+Write-class APDUs require every gate:
+
+```bash
+SCA_ENABLE_WRITES=1 \
+sca apdu send 00D6000002AABB \
+  --enable-writes \
+  --confirm-write "I UNDERSTAND THE RISK" \
+  --yes
+```
+
+- `SCA_ENABLE_WRITES=1`
+- `--enable-writes`
+- exact phrase `I UNDERSTAND THE RISK`
+- interactive TTY confirmation, or `--yes`
+- one APDU per invocation
+- no automatic 6C retry; `--follow` opts into GET RESPONSE
+- VERIFY/CHANGE payloads are sanitized in logs/output
+
+> This is destructive. SCA does not back up, validate, or undo raw writes.
 
 ## Reports
 

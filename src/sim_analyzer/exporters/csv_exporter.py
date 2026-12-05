@@ -72,6 +72,17 @@ def to_csv(report: AnalysisReport, *, redact: bool = True) -> str:
                 writer.writerow(
                     ["service", table_name, str(service.number), service.name]
                 )
+    for apdu in data.apdu_log:
+        writer.writerow(
+            [
+                "apdu",
+                "",
+                f"{apdu.sequence}.type",
+                "WRITE" if apdu.write_class else "read",
+            ]
+        )
+        writer.writerow(["apdu", "", f"{apdu.sequence}.command", apdu.command])
+        writer.writerow(["apdu", "", f"{apdu.sequence}.status", apdu.status_word])
     for warning in data.warnings:
         writer.writerow(["warning", "", warning.category, warning.message])
     for error in data.errors:

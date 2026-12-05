@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import threading
 from datetime import datetime
 from pathlib import Path
 from typing import Any, ClassVar
@@ -17,7 +18,14 @@ from sim_analyzer.applications.analyzer import CardAnalyzer
 from sim_analyzer.config import AppConfig
 from sim_analyzer.core.backend import PcscBackend
 from sim_analyzer.core.card_session import CardSession
+from sim_analyzer.core.raw_apdu import (
+    is_read_only_apdu,
+    parse_raw_apdu,
+    sanitize_raw_apdu,
+)
+from sim_analyzer.core.write_authorization import WRITE_CONFIRMATION_PHRASE, WriteAuthorization
 from sim_analyzer.doctor import DoctorReport, run_doctor
+from sim_analyzer.exceptions import SCAError
 from sim_analyzer.exporters.base import export_report
 from sim_analyzer.models import AnalysisReport, FileEntry
 from sim_analyzer.security.redaction import Redactor
@@ -27,6 +35,8 @@ from sim_analyzer.tui.screens import (
     DashboardPane,
     FileInspectorPane,
 )
+from sim_analyzer.tui.screens.security_apdu import ApduPane
+from sim_analyzer.tui.screens.write_confirm import WriteConfirmScreen
 
 
 class SCAApp(App[None]):
@@ -65,6 +75,7 @@ class SCAApp(App[None]):
         self.scanning = False
         self.last_error: str | None = None
         self.selected_file: FileEntry | None = None
+        self.io_lock = threading.Lock()
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
@@ -130,18 +141,19 @@ class SCAApp(App[None]):
 
     def _scan_worker(self) -> Any:
         try:
-            backend = self._make_backend()
-            session = CardSession(backend, self.config)
-            session.connect()
-            try:
-                report = CardAnalyzer(session, self.config).analyze()
-                readers = session.list_readers()
-            finally:
-                session.disconnect()
-            try:
-                doctor = run_doctor(backend, self.config)
-            except Exception:
-                doctor = None
+            with self.io_lock:
+                backend = self._make_backend()
+                session = CardSession(backend, self.config)
+                session.connect()
+                try:
+                    report = CardAnalyzer(session, self.config).analyze()
+                    readers = session.list_readers()
+                finally:
+                    session.disconnect()
+                try:
+                    doctor = run_doctor(backend, self.config)
+                except Exception:
+                    doctor = None
             result: Any = (report, readers, doctor)
         except BaseException as exc:  # worker boundary must not kill the UI
             result = exc
@@ -238,6 +250,102 @@ class SCAApp(App[None]):
 
     def _export_failed(self, message: str) -> None:
         self.notify(f"Export failed: {message}", severity="error", timeout=8)
+
+    def request_raw_apdu(self, raw: str, pane: ApduPane | None = None) -> None:
+        try:
+            apdu = parse_raw_apdu(raw)
+        except SCAError as exc:
+            self.notify(f"Malformed APDU: {exc}", severity="error")
+            if pane is not None:
+                pane.show_status(f"Malformed APDU: {exc}")
+            return
+        if is_read_only_apdu(apdu):
+            self._start_raw_apdu(apdu, None, pane)
+            return
+        if os.environ.get("SCA_ENABLE_WRITES") != "1":
+            message = "Write-class APDU blocked: set SCA_ENABLE_WRITES=1 and restart the TUI."
+            self.notify(message, severity="warning", timeout=8)
+            if pane is not None:
+                pane.show_status(message)
+            return
+        self.push_screen(
+            WriteConfirmScreen(sanitize_raw_apdu(apdu)),
+            lambda confirmed: self._write_decision(confirmed, raw, pane),
+        )
+
+    def _write_decision(self, confirmed: bool | None, raw: str, pane: ApduPane | None) -> None:
+        if not confirmed:
+            if pane is not None:
+                pane.show_status("Write cancelled; no APDU was sent.")
+            return
+        try:
+            apdu = parse_raw_apdu(raw)
+        except SCAError as exc:
+            self.notify(f"Malformed APDU: {exc}", severity="error")
+            return
+        authorization = WriteAuthorization(
+            enabled=True,
+            phrase=WRITE_CONFIRMATION_PHRASE,
+            operator_confirmed=True,
+            source="tui",
+        )
+        self._start_raw_apdu(apdu, authorization, pane)
+
+    def _start_raw_apdu(
+        self,
+        apdu: Any,
+        authorization: WriteAuthorization | None,
+        pane: ApduPane | None,
+    ) -> None:
+        if pane is not None:
+            pane.show_status("Sending raw APDU…")
+        self.run_worker(
+            lambda: self._raw_worker(apdu, authorization),
+            thread=True,
+            group="raw-apdu",
+            exclusive=True,
+            exit_on_error=False,
+        )
+
+    def _raw_worker(
+        self, apdu: Any, authorization: WriteAuthorization | None
+    ) -> Any:
+        try:
+            with self.io_lock:
+                session = CardSession(self._make_backend(), self.config)
+                session.connect()
+                try:
+                    response = session.transmit_raw_authorized(
+                        apdu, authorization, follow=False
+                    )
+                    elapsed = session.apdu_log[-1].elapsed_ms if session.apdu_log else 0.0
+                finally:
+                    session.disconnect()
+            result: Any = {
+                "apdu": sanitize_raw_apdu(apdu),
+                "write_class": not is_read_only_apdu(apdu),
+                "response": response.hex(),
+                "status_word": response.sw_hex,
+                "status_meaning": response.info.meaning,
+                "elapsed_ms": elapsed,
+            }
+        except BaseException as exc:
+            result = exc
+        self.call_from_thread(self._handle_raw_result, result)
+        return result
+
+    def _handle_raw_result(self, result: Any) -> None:
+        pane = self.query_one(ApduPane)
+        if isinstance(result, BaseException):
+            pane.show_status(f"Raw APDU failed: {result}")
+            self.notify(f"Raw APDU failed: {result}", severity="error", timeout=8)
+            return
+        pane.show_result(result)
+        self.notify(
+            f"Raw {'WRITE' if result['write_class'] else 'read'} APDU: "
+            f"{result['status_word']} {result['status_meaning']}",
+            timeout=6,
+        )
 
     def action_show_help(self) -> None:
         self.show_pane("about")

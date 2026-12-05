@@ -52,7 +52,7 @@ def test_forbid_writes_is_a_hard_constraint() -> None:
 def test_report_is_json_serializable_and_versioned() -> None:
     report = AnalysisReport(
         generated_at=datetime(2026, 12, 3, tzinfo=UTC),
-        app_version="0.1.0",
+        app_version="0.2.0",
         reader=ReaderInfo(index=0, name="Mock Reader", card_present=True),
         card=CardInfo(atr="3B00"),
     )

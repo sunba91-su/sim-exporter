@@ -88,7 +88,12 @@ docs: document sharing-violation recovery
 
 ## Hardware
 
-Do not run write experiments. Physical integration tests are opt-in and read-only:
+Do not run write experiments on production operator cards. Physical integration tests
+remain opt-in and read-only. Raw-write behavior is covered against the mock and the
+destructive CLI/TUI gates; `SCA_HARDWARE=1` never enables writes.
+
+If testing the raw editor on a programmable lab UICC, use a disposable card, authorize
+manually, and expect no backup or undo from SCA.
 
 ```bash
 SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware

@@ -95,7 +95,8 @@ class SettingsPane(ReportPane):
                 table,
                 Panel(
                     Text(
-                        "Write support is intentionally absent. Production execution is read-only.",
+                        "Normal analysis is read-only. The APDU Monitor has a separately "
+                        "gated destructive raw-APDU sender.",
                         style="yellow",
                     )
                 ),
@@ -126,8 +127,9 @@ class AboutPane(ReportPane):
         )
         text.append("Safety\n", style="bold")
         text.append(
-            "No writes, PIN guessing, ADM recovery, authentication, cloning, applet installation,\n"
-            "or protected-secret extraction is implemented. Public identifiers are redacted by default.\n\n",
+            "Normal analysis is read-only. The APDU Monitor can send one raw APDU, including\n"
+            "destructive writes, only after environment + phrase + modal confirmation.\n"
+            "No PIN/ADM guessing, automatic retries, or undo exists. Public IDs are redacted by default.\n\n",
         )
         text.append("Shortcuts\n", style="bold")
         text.append(
