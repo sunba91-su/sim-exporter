@@ -28,17 +28,17 @@ environment and fixtures.
 | 4. SIM analysis | Complete | EF.DIR discovery, bounded filesystem, Shatel decoders, services/network |
 | 5. User interfaces | Complete | Typer CLI, 16-pane Textual TUI, background workers |
 | 6. Reporting | Complete | JSON/CSV/Markdown/HTML, schema v1, report diff, redaction |
-| 7. Testing | Complete | 308 passed, 1 opt-in hardware test skipped, 86.99% measured coverage |
+| 7. Testing | Complete | 309 passed, 1 opt-in hardware test skipped, 87.01% measured coverage |
 | 8. Delivery | Complete | Wheel, editable install, Fedora installer, docs, sample reports |
 
 ## Quality gate (actual output)
 
 ```text
 $ .venv/bin/python -m pytest -q
-308 passed, 1 skipped in 3.47s
+309 passed, 1 skipped in 3.47s
 
 $ .venv/bin/python -m pytest --cov=sim_analyzer ...
-Required test coverage of 85.0% reached. Total coverage: 86.99%
+Required test coverage of 85.0% reached. Total coverage: 87.01%
 
 $ .venv/bin/python -m ruff check src tests
 All checks passed!
@@ -118,7 +118,7 @@ SCA_HARDWARE=1 .venv/bin/python -m pytest -m hardware
 | Sensitive IDs redacted | Yes by default |
 | Default analysis read-only | Enforced at APDU policy boundary |
 | Guarded raw writes | Environment + flag + phrase + confirmation; no auto retry |
-| Tests pass | Yes, 308 passed |
+| Tests pass | Yes, 309 passed |
 | Documentation complete | Yes, `docs/` + README + status |
 
 ## Deliverables

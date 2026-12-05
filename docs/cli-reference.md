@@ -100,7 +100,7 @@ sca apdu send 00D6000002AABB \
 - interactive TTY confirmation, or `--yes`
 - one APDU per invocation
 - no automatic 6C retry; `--follow` opts into GET RESPONSE
-- VERIFY/CHANGE payloads are sanitized in logs/output
+- VERIFY/CHANGE/auth/key payloads are sanitized in logs/output
 
 > This is destructive. SCA does not back up, validate, or undo raw writes.
 

@@ -119,7 +119,7 @@ sca apdu send 00D6000002AABB \
 - interactive TTY confirmation, or explicit `--yes`
 - one APDU per invocation; no batch mode
 - no automatic 6C retry or GET RESPONSE following unless `--follow`
-- VERIFY/CHANGE REFERENCE DATA payloads are redacted in logs
+- VERIFY/CHANGE/auth/key command payloads are redacted in logs
 
 In the TUI, write-class APDUs open a destructive-operation confirmation modal. Set
 `SCA_ENABLE_WRITES=1` before launching `sca tui`.
@@ -158,8 +158,8 @@ identities, location caches, or SMS content.
 ## Quality gate
 
 ```text
-308 passed
-86.99% coverage (measured modules; TUI excluded)
+309 passed
+87.01% coverage (measured modules; TUI excluded)
 Ruff: All checks passed
 mypy: Success: no issues found in 52 source files
 ```

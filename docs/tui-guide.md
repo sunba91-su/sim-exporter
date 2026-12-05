@@ -55,7 +55,7 @@ The APDU Monitor includes one raw APDU input and a send button.
 - Write-class APDUs require `SCA_ENABLE_WRITES=1` before launching the TUI and then a
   destructive-operation modal with the exact phrase `I UNDERSTAND THE RISK`.
 - Cancel/escape sends nothing.
-- VERIFY/CHANGE payloads are redacted from the status/log display.
+- VERIFY/CHANGE/auth/key payloads are redacted from the status/log display.
 - One APDU is sent exactly once; there is no batch mode, automatic 6C retry, or implicit
   GET RESPONSE following.
 - Raw writes can brick a card and are not backed up or reversible.

@@ -6,6 +6,7 @@ from sim_analyzer.core.raw_apdu import (
     is_read_only_apdu,
     parse_raw_apdu,
     sanitize_raw_apdu,
+    sanitize_raw_response,
 )
 from sim_analyzer.core.write_authorization import (
     WRITE_CONFIRMATION_PHRASE,
@@ -59,6 +60,12 @@ def test_verify_payload_is_redacted() -> None:
     assert "31323334" not in sanitized
     assert "redacted" in sanitized.lower()
     assert sanitized.startswith("00200001")
+
+
+def test_credential_responses_are_redacted() -> None:
+    apdu = parse_raw_apdu("0082000008AABBCCDDEEFF0011")
+    assert sanitize_raw_response(apdu, "DEADBEEF") == "<response redacted>"
+    assert sanitize_raw_response(parse_raw_apdu("00B0000000"), "AABB") == "AABB"
 
 
 def test_write_authorization_requires_every_gate() -> None:

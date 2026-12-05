@@ -12,8 +12,8 @@ make typecheck
 ## Current results
 
 ```text
-308 passed, 1 opt-in hardware test skipped
-86.99% total coverage (measured modules)
+309 passed, 1 opt-in hardware test skipped
+87.01% total coverage (measured modules)
 Ruff: All checks passed
 mypy: Success: no issues found in 52 source files
 ```
@@ -70,7 +70,7 @@ The write path is tested without physical hardware:
 - independent gate failures produce zero backend transmissions
 - confirmed mock D6 reaches the backend exactly once
 - raw path does not retry 6C or follow GET RESPONSE unless requested
-- VERIFY payloads are redacted from logs/output
+- credential/auth/key payloads and responses are redacted from logs/output
 - TUI modal cancel sends nothing; phrase confirmation sends once
 - CLI environment/flag/phrase/TTY gates each fail with zero transmissions
 - existing read-only policy tests remain green

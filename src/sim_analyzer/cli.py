@@ -24,7 +24,12 @@ from sim_analyzer.config import AppConfig
 from sim_analyzer.core.atr import parse_atr
 from sim_analyzer.core.backend import PcscBackend
 from sim_analyzer.core.card_session import CardSession
-from sim_analyzer.core.raw_apdu import is_read_only_apdu, parse_raw_apdu, sanitize_raw_apdu
+from sim_analyzer.core.raw_apdu import (
+    is_read_only_apdu,
+    parse_raw_apdu,
+    sanitize_raw_apdu,
+    sanitize_raw_response,
+)
 from sim_analyzer.core.write_authorization import (
     WRITE_CONFIRMATION_PHRASE,
     WriteAuthorization,
@@ -685,7 +690,7 @@ def apdu_send(
     payload = {
         "apdu": sanitize_raw_apdu(apdu),
         "write_class": write_class,
-        "response": response.hex(),
+        "response": sanitize_raw_response(apdu, response.hex()),
         "status_word": response.sw_hex,
         "status_meaning": response.info.meaning,
         "elapsed_ms": elapsed,

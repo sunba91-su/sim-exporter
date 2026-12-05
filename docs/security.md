@@ -55,7 +55,7 @@ Default redaction:
   including raw and record data
 - replaces APDU response payloads while retaining command, status word, timing, and
   policy decision
-- sanitizes VERIFY/CHANGE REFERENCE DATA command payloads before they enter logs or
+- sanitizes VERIFY/CHANGE/auth/key command payloads before they enter logs or
   CLI/TUI output
 - records `redacted: true` in the report
 

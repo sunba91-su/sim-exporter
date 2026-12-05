@@ -26,7 +26,7 @@ Format follows Keep a Changelog; versioning follows Semantic Versioning.
 ### Changed
 
 - Version bumped to 0.2.0.
-- 308 automated tests, 86.99% measured coverage, Ruff and mypy clean.
+- 309 automated tests, 87.01% measured coverage, Ruff and mypy clean.
 
 ## [0.1.0] - 2026-12-03
 

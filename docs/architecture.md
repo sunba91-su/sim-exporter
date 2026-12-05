@@ -82,7 +82,7 @@ AnalysisReport
   `backend.transmit` is called.
 - `CardSession.transmit_raw_authorized()` is a separate one-shot path; it requires a
   valid `WriteAuthorization` for any non-read-only instruction. It performs no automatic
-  6C retry and logs VERIFY/CHANGE payloads with data redacted.
+  6C retry and logs VERIFY/CHANGE/auth/key payloads with data redacted.
 - The CLI/TUI gates combine environment, explicit flag, typed phrase, and operator
   confirmation before that method is called.
 - The filesystem browser only selects standard-registry FIDs and AIDs discovered from
@@ -114,4 +114,4 @@ SCARD code. CLI exit codes:
 - **Registry over brute force.** Correctness and safety beat speculative discovery.
 - **JSON schema v1.** Reports are versioned and comparable.
 - **TUI excluded from coverage gate.** UI behavior is covered by Textual integration
-  tests; measured core coverage is 86.99%.
+  tests; measured core coverage is 87.01%.

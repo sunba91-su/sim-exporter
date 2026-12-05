@@ -77,7 +77,7 @@ RX 62 2A 82 02 78 21 83 02 3F 00 ... 90 00
 `transmit()`. It sends exactly one APDU, does not retry `6CXX`, and follows `61XX` only
 when explicitly requested. Any non-read-only instruction requires a valid
 `WriteAuthorization` built from environment + CLI/TUI flag + exact phrase + operator
-confirmation. VERIFY/CHANGE REFERENCE DATA payloads are sanitized before logging.
+confirmation. VERIFY/CHANGE/auth/key payloads are sanitized before logging.
 
 ## Logging
 

@@ -10,7 +10,11 @@ from sim_analyzer.core.apdu import CommandAPDU, ResponseAPDU
 from sim_analyzer.core.backend import CardBackend
 from sim_analyzer.core.fcp import parse_fcp
 from sim_analyzer.core.policy import APDUPolicy, PolicyDecision, UnsafeAPDUPolicy
-from sim_analyzer.core.raw_apdu import is_read_only_apdu, sanitize_raw_apdu
+from sim_analyzer.core.raw_apdu import (
+    CREDENTIAL_INS,
+    is_read_only_apdu,
+    sanitize_raw_apdu,
+)
 from sim_analyzer.core.write_authorization import WriteAuthorization
 from sim_analyzer.exceptions import (
     CardRemovedError,
@@ -204,7 +208,11 @@ class CardSession:
                     if write_authorization is not None
                     else apdu.hex()
                 ),
-                response=response.hex(),
+                response=(
+                    "<response redacted>"
+                    if write_authorization is not None and apdu.ins in CREDENTIAL_INS
+                    else response.hex()
+                ),
                 status_word=response.sw_hex,
                 status_meaning=response.info.meaning,
                 elapsed_ms=round(elapsed, 3),

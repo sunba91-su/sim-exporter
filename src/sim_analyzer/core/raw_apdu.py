@@ -4,7 +4,7 @@ from sim_analyzer.core.apdu import CommandAPDU
 from sim_analyzer.exceptions import MalformedDataError
 
 READ_ONLY_INS = frozenset({0xA4, 0xB0, 0xB2, 0xC0, 0xF2})
-CREDENTIAL_INS = frozenset({0x20, 0x24})
+CREDENTIAL_INS = frozenset({0x20, 0x24, 0x82, 0x88, 0xD0})
 
 
 def _normalize(hex_text: str) -> bytes:
@@ -75,3 +75,9 @@ def sanitize_raw_apdu(apdu: CommandAPDU) -> str:
     if apdu.ins in CREDENTIAL_INS:
         return f"{header} <data redacted>"
     return apdu.hex()
+
+
+def sanitize_raw_response(apdu: CommandAPDU, response_hex: str) -> str:
+    if apdu.ins in CREDENTIAL_INS:
+        return "<response redacted>"
+    return response_hex

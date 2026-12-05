@@ -22,6 +22,7 @@ from sim_analyzer.core.raw_apdu import (
     is_read_only_apdu,
     parse_raw_apdu,
     sanitize_raw_apdu,
+    sanitize_raw_response,
 )
 from sim_analyzer.core.write_authorization import WRITE_CONFIRMATION_PHRASE, WriteAuthorization
 from sim_analyzer.doctor import DoctorReport, run_doctor
@@ -324,7 +325,7 @@ class SCAApp(App[None]):
             result: Any = {
                 "apdu": sanitize_raw_apdu(apdu),
                 "write_class": not is_read_only_apdu(apdu),
-                "response": response.hex(),
+                "response": sanitize_raw_response(apdu, response.hex()),
                 "status_word": response.sw_hex,
                 "status_meaning": response.info.meaning,
                 "elapsed_ms": elapsed,
