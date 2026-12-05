@@ -69,7 +69,8 @@ Filesystem Explorer → select a file → Edit / Create / Delete.
 - Create: only for a `NOT_FOUND` registry definition; uses its standard FID, structure,
   size, and record metadata. No arbitrary FID entry.
 - Delete: existing registry files only; attempts a backup, verifies absence with 6A82.
-- All mutations require `SCA_ENABLE_WRITES=1`, ADM, and `I UNDERSTAND THE RISK`.
+- All mutations require `SCA_ENABLE_WRITES=1`, a hidden ADM1 (default) or PIN1 secret,
+  and `I UNDERSTAND THE RISK`.
 - Bad ADM/`63CX` aborts immediately with no retry.
 - Backup files are local under `reports/backups/`.
 - A failed read-back is reported as unverified; SCA does not automatically roll back.

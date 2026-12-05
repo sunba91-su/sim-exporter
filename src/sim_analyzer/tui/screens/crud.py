@@ -78,8 +78,14 @@ class CrudScreen(ModalScreen[CrudRequest | None]):
                     "No arbitrary FID is accepted.",
                     id="crud-note",
                 )
+            yield Select(
+                [("ADM1 (0x0A)", 0x0A), ("PIN1 (0x01)", 0x01)],
+                value=0x0A,
+                allow_blank=False,
+                id="crud-key-reference",
+            )
             yield Input(
-                placeholder="ADM secret (hidden)",
+                placeholder="ADM/PIN secret (hidden)",
                 password=True,
                 id="crud-adm",
             )
@@ -117,6 +123,7 @@ class CrudScreen(ModalScreen[CrudRequest | None]):
             return
         phrase = self.query_one("#crud-phrase", Input).value
         adm = self.query_one("#crud-adm", Input).value
+        key_reference = int(self.query_one("#crud-key-reference", Select).value)
         if phrase != WRITE_CONFIRMATION_PHRASE:
             self.query_one("#crud-error", Static).update("Confirmation phrase does not match.")
             return
@@ -146,6 +153,7 @@ class CrudScreen(ModalScreen[CrudRequest | None]):
                 path=self.definition.path,
                 adm=adm,
                 phrase=phrase,
+                key_reference=key_reference,
                 payload=payload,
                 raw_mode=raw_mode,
             )

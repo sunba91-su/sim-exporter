@@ -21,10 +21,10 @@ Normal analysis still does not implement:
 
 `CardSession.transmit()` remains allowlisted read-only. `transmit_raw_authorized()` is a
 separate path requiring a valid `WriteAuthorization`; it never retries security errors.
-CLI/TUI write gates are independent and explicit. TUI CRUD additionally requires ADM,
-writes a local backup before update/delete when content is readable, and verifies
-update/create reads and delete absence. A successful raw write is not backed up or
-reversible by SCA.
+CLI/TUI write gates are independent and explicit. TUI CRUD additionally requires a
+hidden ADM1 (default) or PIN1 secret, writes a local backup before update/delete when
+content is readable, and verifies update/create reads and delete absence. A successful
+raw write is not backed up or reversible by SCA.
 
 ## Identifier model
 

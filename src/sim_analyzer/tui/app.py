@@ -330,7 +330,7 @@ class SCAApp(App[None]):
                         authorization,
                         backup_dir=Path(self.config.report_dir) / "backups",
                     )
-                    service.verify_adm(request.adm)
+                    service.verify_adm(request.adm, request.key_reference)
                     if request.action == MutationOperation.UPDATE:
                         if request.raw_mode:
                             raw = bytes.fromhex(

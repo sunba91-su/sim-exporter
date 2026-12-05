@@ -40,5 +40,6 @@ class CrudRequest(BaseModel):
     path: str
     adm: str
     phrase: str
+    key_reference: int = 0x0A
     payload: Any = None
     raw_mode: bool = False
